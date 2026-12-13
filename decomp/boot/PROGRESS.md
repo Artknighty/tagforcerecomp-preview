@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: todo 2022, verified 86 (of 2108).
+Totals: todo 1995, verified 113 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -180,9 +180,9 @@ Totals: todo 2022, verified 86 (of 2108).
 | `0880A694` | BinarySearch | clib.cpp | verified | 01 clib | replay identical on/off (calls a game compare function, so not run twice by TF_DECOMP_VERIFY) |
 | `0880A764` |  |  | todo |  |  |
 | `0880A820` |  |  | todo |  |  |
-| `0880A87C` |  |  | todo |  |  |
+| `0880A87C` | BigNumberQuotientDigit | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0880AAC4` |  |  | todo |  |  |
-| `0880BF10` |  |  | todo |  |  |
+| `0880BF10` | ErrorCodeAddress | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0880BF40` |  |  | todo |  |  |
 | `0880C040` |  |  | todo |  |  |
 | `0880C13C` |  |  | todo |  |  |
@@ -225,23 +225,23 @@ Totals: todo 2022, verified 86 (of 2108).
 | `0880E390` |  |  | todo |  |  |
 | `0880E49C` |  |  | todo |  |  |
 | `0880E520` |  |  | todo |  |  |
-| `0880E700` |  |  | todo |  |  |
-| `0880E7B8` |  |  | todo |  |  |
-| `0880E7E4` |  |  | todo |  |  |
-| `0880E8F4` |  |  | todo |  |  |
-| `0880EA14` |  |  | todo |  |  |
-| `0880EA9C` |  |  | todo |  |  |
-| `0880EB54` |  |  | todo |  |  |
-| `0880EB88` |  |  | todo |  |  |
-| `0880EDA0` |  |  | todo |  |  |
-| `0880EEB8` |  |  | todo |  |  |
-| `0880EFF0` |  |  | todo |  |  |
-| `0880F058` |  |  | todo |  |  |
-| `0880F1D4` |  |  | todo |  |  |
-| `0880F244` |  |  | todo |  |  |
-| `0880F368` |  |  | todo |  |  |
-| `0880F4CC` |  |  | todo |  |  |
-| `0880F56C` |  |  | todo |  |  |
+| `0880E700` | BigNumberAlloc | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880E7B8` | BigNumberFree | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880E7E4` | BigNumberMultiplyAdd | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880E8F4` | BigNumberFromDigits | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EA14` | LeadingZeroBits | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EA9C` | TrailingZeroBits | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EB54` | BigNumberFromInt | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EB88` | BigNumberMultiply | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EDA0` | BigNumberMultiplyByPowerOf5 | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EEB8` | BigNumberShiftLeft | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880EFF0` | BigNumberCompare | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F058` | BigNumberSubtract | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F1D4` | DoubleUnitInLastPlace | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F244` | BigNumberToDouble | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F368` | DoubleToBigNumber | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F4CC` | BigNumberRatio | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880F56C` | PowerOf10 | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0880F60C` |  |  | todo |  |  |
 | `0880F64C` |  |  | todo |  |  |
 | `0880F69C` |  |  | todo |  |  |
@@ -280,14 +280,14 @@ Totals: todo 2022, verified 86 (of 2108).
 | `08811648` | FindText | clib.cpp | verified | 01 clib | replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test |
 | `088116A4` |  |  | todo |  |  |
 | `088117A0` |  |  | todo |  |  |
-| `088126F8` |  |  | todo |  |  |
-| `08812738` |  |  | todo |  |  |
-| `08812784` |  |  | todo |  |  |
-| `08812948` |  |  | todo |  |  |
-| `08812998` |  |  | todo |  |  |
-| `08812C68` |  |  | todo |  |  |
-| `08812E14` |  |  | todo |  |  |
-| `08812E64` |  |  | todo |  |  |
+| `088126F8` | TextToDouble | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812738` | TextToFloat | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812784` | TextToLongWithState | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812948` | TextToLong | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812998` | TextToLongLongWithState | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812C68` | TextToUnsignedLongWithState | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812E14` | TextToUnsignedLong | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08812E64` | TextToUnsignedLongLongWithState | numtext.cpp | verified | 03 numtext | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08813108` |  |  | todo |  |  |
 | `088131F8` |  |  | todo |  |  |
 | `08813390` |  |  | todo |  |  |
