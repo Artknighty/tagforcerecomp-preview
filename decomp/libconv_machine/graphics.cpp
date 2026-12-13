@@ -1,7 +1,39 @@
 /* Small graphics and model state helpers. */
 #include "machine.h"
+#include <string.h>
 
 using namespace libconv_machine;
+
+static void swap_SetCamera(SwapCtx &x) {
+    constexpr float kPi = 3.14159265358979323846f;
+    constexpr float kAspectRatio = 480.0f / 272.0f;
+
+    const uint32_t cameraAddress = here(x, kCameraPresetTable)
+        + x.arg(0) * static_cast<uint32_t>(sizeof(CameraPreset));
+    const CameraPreset &camera = x.at<CameraPreset>(cameraAddress);
+
+    x.callNid(nid::MatrixMode, 0);
+    x.callNid(nid::LoadIdentity);
+    x.callNid(nid::Translate, cameraAddress);
+
+    x.c->f[12].f = (camera.fieldOfViewDegrees * kPi) / 180.0f;
+    x.c->f[13].f = kAspectRatio;
+    x.c->f[14].f = camera.nearClipDistance;
+    x.c->f[15].f = camera.farClipDistance;
+    x.callNid(nid::SetPerspectiveProjection);
+
+    x.callNid(nid::MatrixMode, 1);
+    x.callNid(nid::LoadIdentity);
+    GuestStack frame(x, 48);
+    const uint32_t target = frame.addr() + 32;
+    const uint32_t up = frame.addr() + 16;
+    memcpy(x.mem(target), x.mem(here(x, kLookAtTarget)), sizeof(CameraVector));
+    memcpy(x.mem(up), x.mem(here(x, kLookAtUp)), sizeof(CameraVector));
+    x.callNid(nid::LookAt, cameraAddress + static_cast<uint32_t>(offsetof(CameraPreset, eyePosition)),
+        target, up);
+    x.ret(x.callNid(nid::UpdateViewMatrix));
+}
+static SwapReg reg_SetCamera({"libconv_machine.SetCamera", MODULE, fn::SetCamera, swap_SetCamera});
 
 static void swap_CardTextureHook(SwapCtx &x) {
     constexpr uint32_t kCardTextureOffset = 0x160000;
