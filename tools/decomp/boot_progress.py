@@ -21,6 +21,9 @@ swaps = {}
 for c in glob.glob(os.path.join(boot, '*.cpp')):
     for swap, const in re.findall(r'SwapReg \w+\(\{"(BOOT\.\w+)", MODULE, fn::(\w+)', open(c, encoding='utf-8').read()):
         if const in consts: swaps[consts[const]] = (swap, os.path.basename(c))
+    # registrations made through a file's own macro: NAME(Swap, fn::Constant, ...) at the start of a line
+    for swap, const in re.findall(r'^[A-Z_]+\((\w+), fn::(\w+),', open(c, encoding='utf-8').read(), re.M):
+        if const in consts: swaps[consts[const]] = ('BOOT.' + swap, os.path.basename(c))
 notes = {}
 tsv = os.path.join(boot, 'progress.tsv')
 if os.path.exists(tsv):

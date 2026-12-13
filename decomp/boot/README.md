@@ -11,6 +11,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | C library: memory, byte texts, 16-bit texts, random numbers, search | [clib.cpp](clib.cpp), [clib.h](clib.h) | 33 |
 | Arithmetic: 64-bit integers, software `double` and float conversions | [softfloat.cpp](softfloat.cpp), [softfloat.h](softfloat.h) | 27 |
 | C library: numbers from text (`strtol` family), the big numbers behind printing and reading doubles | [numtext.cpp](numtext.cpp), [numtext.h](numtext.h) | 27 |
+| Graphics list setters: one piece of drawing state, a draw or a copy as graphics-chip commands | [gu.cpp](gu.cpp), [gu.h](gu.h) | 57 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -128,3 +129,36 @@ multiplied, shifted, subtracted, divided; numbers read from random texts in many
 from random decimal texts): a running hash of every answer and every big number made was the same with the swaps on and with
 them skipped (`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` found no difference in the 13 that declare what they write.
 
+## Graphics list setters ([gu.cpp](gu.cpp), [gu.h](gu.h))
+
+The engine draws by writing commands for the PSP's graphics chip into a display list. The current graphics context (a pointer
+at `0x088EF5E8`) holds the list's write position at +8; each command is one 32-bit word, the command number in the top byte and
+the value in the low 24 bits (a float is sent as its top 24 bits). These functions each set one piece of state.
+
+| Address | Swap | What it does |
+|---|---|---|
+| `08805FA0`, `08806070`, `08806158`, `08806224` | `DrawArray`, `DrawArrayN`, `DrawBezier`, `DrawSpline` | the vertex format, index and vertex addresses (each only when not zero), then the drawing command (once, or several times); then the list is handed on (`UpdateListEnd`, still generated) |
+| `08805EC4` | `BeginObject` | the same set-up and a bounding-box command, then two words left free and pushed on the context's object stack (filled in when the object ends) |
+| `08806378` | `CopyImage` | a block copy in video memory (source, destination, positions, size); nothing is sent when either x plus the width reaches 1024 |
+| `08806300`, `0880631C` | `SetSpriteSize`, `DrawSprite` | four values kept for sprites; a sprite through the context function, then the list handed on |
+| `088064BC`, `088065B8`, `08806E08` | `Viewport`, `Offset`, `PixelMask` | the viewport (half the size as the scale, y flipped, and the centre); the screen offset in 1/16 pixels; the colour and alpha bits not written |
+| `0880661C`, `088066B4`, `08806688` | `Ambient`, `AmbientColor`, `Color` | the material's ambient colour; the scene's ambient light; the current colour (material setting 7) |
+| `088067BC`, `088067E4`, `08806850` | `LightMode`, `LightAtt`, `LightSpot` | lighting: one colour or a separate specular one; a light's attenuation; a spot light's exponent, cut-off and direction |
+| `0880695C`, `08806988`, `088069C8`, `088069F0`, `08806A1C` | `TextureFilter`, `TextureFunc`, `TextureEnvColor`, `TextureWrap`, `TextureLevelMode` | texture filtering, how the texture mixes with the colour (kept in the context), its blend colour, wrapping, mipmap mode and bias (held to -128..127) |
+| `08806A74`, `08806AC4`, `08806B1C`, `08806B9C` | `TextureMapMode`, `TextureProjMapMode`, `TextureImage`, `TextureOffset` | texture mapping (kept in the context); one mipmap level's picture (sizes as powers of two) and a flush; the texture offset |
+| `08806AFC`, `08806BE0`, `08806C00` | `TextureSync`, `TextureFlush`, `TextureSlope` | one-word texture commands |
+| `08806C2C`, `08806C68` | `ClutMode`, `ClutLoad` | a colour palette's format and loading it |
+| `08806CB8` | `Fog` | fog colour, far distance and 1 / (far - near) (0 when they are equal) |
+| `08806D3C`, `08806D84`, `08806DC0`, `08806DE4`, `08806E84`, `08806EE0` | `ColorFunc`, `AlphaFunc`, `DepthFunc`, `DepthMask`, `StencilFunc`, `StencilOp` | the colour, alpha, depth and stencil tests |
+| `08806EB8`, `08806F14` | `LogicalOp`, `BlendFunc` | the logic operation; blending (with its two fixed colours) |
+| `08806F6C`, `08807034` | `BoneMatrix`, `MorphWeight` | a bone's 4x3 matrix; a morph weight (each after a 0xFF000000 word, as in the game) |
+| `08806460`, `08806474`, `08806484` | `SetColorMaskValue`, `SetParam4C`, `SetParam50` | values kept in the context for later commands |
+| `08806494`, `08806564`, `08806590`, `088065F4`, `0880665C`, `088066F4`, `08806730`, `08806758`, `08806780`, `088068EC`, `08806920`, `08806E48` | `SetParam494`, `DepthRange`, `DepthOffset`, `PatchPrimitive`, `Material`, `ModelColor`, `FrontFace`, `ShadeModel`, `Light`, `LightColor`, `TextureMode`, `Scissor` | wrappers: the same function taking the context, given the current one (those stay generated for now) |
+
+Many of these leave a value in `r2` that callers do not use (the new write position, the command word, or a part of one);
+each swap leaves the same value, so the registers match the original exactly.
+
+Checked: the two long replays (3848 and 4000 frames) reach 10 of them (the start-up set-up: viewport, offset, scissor, depth,
+front face and the context values), with `TF_DECOMP_VERIFY` clean. A test-only plugin pointed the current context at a scratch one
+and made 40,000 random calls of all 57: a running hash of `r2`, the context block and every list word written was the same with
+the swaps on and skipped (`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` was clean.
