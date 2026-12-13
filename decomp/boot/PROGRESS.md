@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: done 2, todo 1888, verified 218 (of 2108).
+Totals: done 2, todo 1879, verified 227 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -29,15 +29,15 @@ Totals: done 2, todo 1888, verified 218 (of 2108).
 | `08804A0C` |  |  | todo |  |  |
 | `08804B48` |  |  | todo |  |  |
 | `08804DB0` |  |  | todo |  |  |
-| `08804F54` |  |  | todo |  |  |
-| `08805008` |  |  | todo |  |  |
-| `088050BC` |  |  | todo |  |  |
-| `08805160` |  |  | todo |  |  |
-| `0880523C` |  |  | todo |  |  |
-| `08805304` |  |  | todo |  |  |
-| `0880541C` |  |  | todo |  |  |
-| `088054C8` |  |  | todo |  |  |
-| `088055F4` |  |  | todo |  |  |
+| `08804F54` | WaitSignal | gu_frame.cpp | verified | 07 gu_frame | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805008` | CallList | gu_frame.cpp | verified | 07 gu_frame | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088050BC` | SendList | gu_frame.cpp | verified | 07 gu_frame | reached in replay: screenshots identical with swaps on and skipped (verify not usable: sending twice moves the chip's list id) |
+| `08805160` | DisplayBuffers | gu_frame.cpp | verified | 07 gu_frame | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `0880523C` | SwapBuffers | gu_frame.cpp | verified | 07 gu_frame | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805304` | DrawBufferSet | gu_frame.cpp | verified | 07 gu_frame | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `0880541C` | SetAllStatus | gu_frame.cpp | verified | 07 gu_frame | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088054C8` | SetDither | gu_frame.cpp | verified | 07 gu_frame | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `088055F4` | EndObject | gu_frame.cpp | verified | 07 gu_frame | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08805690` | PatchDivide | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
 | `088056BC` | ColorMaterial | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
 | `088056E4` | SpecularPower | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
