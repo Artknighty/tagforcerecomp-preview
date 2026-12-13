@@ -11,20 +11,6 @@ using namespace boot;
 
 namespace {
 
-uint32_t currentContext(SwapCtx &x) { return x.at<uint32_t>(kCurrentGuContext); }
-
-/* the display list of the current context, written from its write position; the position is stored back by done() */
-struct DisplayList {
-    SwapCtx &x;
-    uint32_t context;
-    uint32_t write;
-    explicit DisplayList(SwapCtx &s) : x(s), context(currentContext(s)), write(s.at<uint32_t>(context + kGuListWrite)) {}
-    void put(uint32_t word) { x.at<uint32_t>(write) = word; write += 4; }
-    void command(uint32_t cmd, uint32_t value) { put(cmd << 24 | (value & 0xFFFFFF)); }
-    void floatCommand(uint32_t cmd, uint32_t floatBits) { put(cmd << 24 | floatBits >> 8); }
-    uint32_t done() { x.at<uint32_t>(context + kGuListWrite) = write; return write; }
-};
-
 uint32_t floatBits(float f) { uint32_t u; std::memcpy(&u, &f, 4); return u; }
 
 /* what the setters may write, for TF_DECOMP_VERIFY: the context block and the start of the free list space */
@@ -101,20 +87,20 @@ static void swap_Offset(SwapCtx &x) {
 }
 static SwapReg reg_Offset({"BOOT.Offset", MODULE, fn::Offset, swap_Offset, false, regions_list});
 
-/* 0880661C (colour): the material's ambient colour and alpha */
+/* 0880661C (colour): the scene's ambient light colour and alpha */
 static void swap_Ambient(SwapCtx &x) {
     DisplayList list(x);
-    list.command(ge::MaterialAmbientColour, x.arg(0));
-    list.command(ge::MaterialAmbientAlpha, x.arg(0) >> 24);
+    list.command(ge::SceneAmbient, x.arg(0));
+    list.command(ge::SceneAmbientAlpha, x.arg(0) >> 24);
     x.ret(list.done());
 }
 static SwapReg reg_Ambient({"BOOT.Ambient", MODULE, fn::Ambient, swap_Ambient, false, regions_list});
 
-/* 088066B4 (colour): the scene's ambient light colour and alpha */
+/* 088066B4 (colour): the material's ambient colour and alpha */
 static void swap_AmbientColor(SwapCtx &x) {
     DisplayList list(x);
-    list.command(ge::AmbientColour, x.arg(0));
-    list.command(ge::AmbientAlpha, x.arg(0) >> 24);
+    list.command(ge::MaterialAmbient, x.arg(0));
+    list.command(ge::MaterialAlpha, x.arg(0) >> 24);
     x.ret(list.done());
 }
 static SwapReg reg_AmbientColor({"BOOT.AmbientColor", MODULE, fn::AmbientColor, swap_AmbientColor, false, regions_list});
