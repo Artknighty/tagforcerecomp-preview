@@ -252,10 +252,12 @@ static void swap_AnyCardOwned(SwapCtx &x) {
 static SwapReg reg_AnyCardOwned({"libtitle.AnyCardOwned", MODULE, off(0x08f03518), swap_AnyCardOwned});
 
 /* FUN_08f046b4: copy settings 2, 0, 1 through a get/set pair of ehsys calls */
-static void swap_RewriteSettings(SwapCtx &x) {
+[[maybe_unused]] static void swap_RewriteSettings(SwapCtx &x) {
     for (uint32_t i : {2u, 0u, 1u}) { const uint32_t v = x.callNid(nid::GetVolume, i); x.callNid(nid::SetVolume, i, v); }
 }
-static SwapReg reg_RewriteSettings({"libtitle.RewriteSettings", MODULE, off(0x08f046b4), swap_RewriteSettings});
+/* Not registered: this address is shared with another module's swap (Modules load at the same base), and until the swap table kept one
+ * swap per module this one was silently replaced, so it never ran. Left off until it is checked on the paths that reach it (see docs/DECOMP.md). */
+// static SwapReg reg_RewriteSettings({"libtitle.RewriteSettings", MODULE, off(0x08f046b4), swap_RewriteSettings});
 
 /* FUN_08efd1a8: progress of the resource in slot 13: 0 not started (<16), 1 at 16 (restarts it: FUN_08f02f68), 2 loading (<96), 3 done */
 static void swap_Slot13Progress(SwapCtx &x) {
@@ -586,7 +588,7 @@ static void swap_TitleDraw(SwapCtx &x) {
 static SwapReg reg_TitleDraw({"libtitle.TitleDraw", MODULE, off(0x08f08084), swap_TitleDraw});
 
 /* FUN_08f096c8(tab): reset a tab header record (0x24 bytes) */
-static void swap_ResetPanel(SwapCtx &x) {
+[[maybe_unused]] static void swap_ResetPanel(SwapCtx &x) {
     TabRecord &tab = x.at<TabRecord>(x.arg(0));
     tab.unknown0 = 0;
     tab.x = 0;
@@ -601,8 +603,10 @@ static void swap_ResetPanel(SwapCtx &x) {
     tab.unknown28 = 0;
     tab.unknown32 = 0;
 }
-static void regions_ResetPanel(SwapCtx &x, Regions &r) { touch(r, x.arg(0), sizeof(TabRecord)); }
-static SwapReg reg_ResetPanel({"libtitle.ResetPanel", MODULE, off(0x08f096c8), swap_ResetPanel, false, regions_ResetPanel});
+[[maybe_unused]] static void regions_ResetPanel(SwapCtx &x, Regions &r) { touch(r, x.arg(0), sizeof(TabRecord)); }
+/* Not registered: this address is shared with another module's swap (Modules load at the same base), and until the swap table kept one
+ * swap per module this one was silently replaced, so it never ran. Left off until it is checked on the paths that reach it (see docs/DECOMP.md). */
+// static SwapReg reg_ResetPanel({"libtitle.ResetPanel", MODULE, off(0x08f096c8), swap_ResetPanel, false, regions_ResetPanel});
 
 /* FUN_08f04eac(text, show): reset the title text box's state for a new text */
 static void swap_ResetMenuInput(SwapCtx &x) {
