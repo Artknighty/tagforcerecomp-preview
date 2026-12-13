@@ -33,3 +33,8 @@ libtutoriallist	08EEB400	USRDIR/gmodule/libtutoriallist.prx	libtutoriallist
 libtutorial	09F7E200	USRDIR/gmodule/libtutorial.prx	libtutorial
 # variante: a troca de deck entre as partidas de um Match (Free Duel) e carregada COM o libduel_mgr ainda na 08EFCA00
 libdeck_swap	09F7E200	USRDIR/gmodule/libdeck_swap.prx	libdeck_swap
+# variantes: Password Machine, Card Convert Machine e escolha de carta abertas na historia, com a vaga 08EFCA00 ocupada ->
+# o alocador as poe na vaga de sub-cena (medido nos logs: 091C4600)
+libpassword	091C4600	USRDIR/gmodule/libpassword.prx	libpassword
+libconv_machine	091C4600	USRDIR/gmodule/libconv_machine.prx	libconv_machine
+libselect_card	091C4600	USRDIR/gmodule/libselect_card.prx	libselect_card
