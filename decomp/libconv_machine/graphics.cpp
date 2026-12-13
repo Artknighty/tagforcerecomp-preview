@@ -93,6 +93,82 @@ static void swap_DrawMachine(SwapCtx &x) {
 }
 static SwapReg reg_DrawMachine({"libconv_machine.DrawMachine", MODULE, fn::DrawMachine, swap_DrawMachine});
 
+static void rotateCurrentMatrix(SwapCtx &x, uint32_t rotation, float angle) {
+    x.c->f[12].f = angle;
+    x.callNidKeepRegs(rotation);
+}
+
+static void swap_DrawCard3D(SwapCtx &x) {
+    const uint32_t stateAddress = x.arg(0);
+    if (x.at<uint32_t>(stateAddress + offsetof(Card3DState, unknown000C)) != 1) return;
+    if (x.at<int32_t>(stateAddress + offsetof(Card3DState, unknown0010)) < 0) return;
+
+    uint32_t list = x.callNid(nid::BeginList, x.arg(0), 0);
+    list = x.callNid(nid::ApplyTextureState, list);
+    x.callNid(nid::EndList, list);
+
+    x.callLocal(fn::SetCamera, 2);
+    x.callNid(nid::MatrixMode, 2);
+
+    GuestStack stack(x, 80);
+    const uint32_t setupAddress = stack.addr() + 16;
+    const uint32_t translationAddress = setupAddress + sizeof(ModelDrawSetup);
+    x.callNid(nid::MemSet, setupAddress, 0, sizeof(ModelDrawSetup));
+    ModelDrawSetup &setup = x.at<ModelDrawSetup>(setupAddress);
+    setup.unknown0000 = 2;
+    setup.unknown0004 = 3;
+    x.callNidKeepRegs(nid::LoadIdentity);
+    x.at<Vector3>(translationAddress) = x.at<Vector3>(stateAddress);
+    x.callNid(nid::Translate, translationAddress);
+    if (x.at<uint32_t>(stateAddress + offsetof(Card3DState, unknown000C)) == 1) {
+        constexpr float kCardModelDisplayRotation = 3.3091445f;
+        rotateCurrentMatrix(x, nid::RotateCurrentMatrixA, kCardModelDisplayRotation);
+    }
+
+    const uint32_t model = x.callLocal(fn::GetModel, kCard3DModelResourceId);
+    x.callNid(nid::SetModelCallback, model, 0, 0);
+    x.callNid(nid::UpdateModel, model, 0);
+    x.ret(x.callNid(nid::SetModelAnimation, model, setupAddress));
+}
+static SwapReg reg_DrawCard3D({"libconv_machine.DrawCard3D", MODULE, fn::DrawCard3D, swap_DrawCard3D});
+
+static void swap_DrawResult3D(SwapCtx &x) {
+    if (x.at<uint32_t>(kResult3DState + offsetof(Result3DState, unknown000C)) == 0) return;
+
+    uint32_t list = x.callNid(nid::BeginList, 2, 0);
+    list = x.callNid(nid::ApplyTextureState, list);
+    x.callNid(nid::EndList, list);
+
+    x.callLocal(fn::SetCamera, 3);
+    x.callNid(nid::MatrixMode, 2);
+
+    GuestStack stack(x, 80);
+    const uint32_t setupAddress = stack.addr() + 16;
+    const uint32_t translationAddress = setupAddress + sizeof(ModelDrawSetup);
+    x.callNid(nid::MemSet, setupAddress, 0, sizeof(ModelDrawSetup));
+    ModelDrawSetup &setup = x.at<ModelDrawSetup>(setupAddress);
+    setup.unknown0000 = 3;
+    setup.unknown0004 = 3;
+    x.callNidKeepRegs(nid::LoadIdentity);
+    x.at<Vector3>(translationAddress) = x.at<Vector3>(kResult3DState);
+    x.callNid(nid::Translate, translationAddress);
+
+    constexpr float kPi = 3.14159274f;
+    constexpr float kHalfTurnDegrees = 180.0f;
+    rotateCurrentMatrix(x, nid::RotateCurrentMatrixB, kPi);
+    const float firstRotation = x.at<float>(kResult3DState + offsetof(Result3DState, unknown0010));
+    rotateCurrentMatrix(x, nid::RotateCurrentMatrixA, kPi * firstRotation / kHalfTurnDegrees);
+    const float secondRotation = x.at<float>(kResult3DState + offsetof(Result3DState, unknown0014));
+    rotateCurrentMatrix(x, nid::RotateCurrentMatrixC,
+        kPi * (kHalfTurnDegrees + secondRotation) / kHalfTurnDegrees);
+
+    const uint32_t model = x.callLocal(fn::GetModel, kCard3DModelResourceId);
+    x.callNid(nid::SetModelCallback, model, 0, x.addr(fn::CardTextureHook));
+    x.callNid(nid::UpdateModel, model, 0);
+    x.ret(x.callNid(nid::SetModelAnimation, model, setupAddress));
+}
+static SwapReg reg_DrawResult3D({"libconv_machine.DrawResult3D", MODULE, fn::DrawResult3D, swap_DrawResult3D});
+
 static void swap_DrawFlash(SwapCtx &x) {
     constexpr uint32_t kRenderTargetOffset = 0x174000;
     constexpr uint32_t kRenderTargetSize = 512;

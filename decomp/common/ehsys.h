@@ -267,6 +267,16 @@ constexpr uint32_t ReadCardPicture = 0x8C5B148E;   /* (guess) (cache, card id, v
 constexpr uint32_t InitCardList = 0x1CC5878C;   /* (guess) (setup) hands the card frame pictures and the picture cache to the engine's card drawing (libfield calls it RegisterPanel) */
 constexpr uint32_t ClearCardList = 0xBFFBA174;   /* (guess) undoes InitCardList */
 constexpr uint32_t DrawCardPicture = 0xFD84C4D3;   /* (list, x, y, card id) draws a card's picture */
+constexpr uint32_t MatrixMode = 0x4F22C9AA;   /* (guess) (0 projection, 1 view, 2 world) */
+constexpr uint32_t LoadIdentity = 0x9EFDC9B9;   /* (guess) resets the current matrix */
+constexpr uint32_t RotateCurrentMatrixA = 0xA3B7A6E9;   /* (guess) (angle in f12) rotates the current matrix; axis unknown */
+constexpr uint32_t RotateCurrentMatrixB = 0xB08EC132;   /* (guess) (angle in f12) rotates the current matrix; axis unknown */
+constexpr uint32_t RotateCurrentMatrixC = 0x8634FBA0;   /* (guess) (angle in f12) rotates the current matrix; axis unknown */
+constexpr uint32_t Translate = 0x0089B865;   /* (guess) (vector) translates the current matrix */
+constexpr uint32_t ApplyTextureState = 0x02C26DF1;   /* (guess) (list) applies texture state to a display list */
+constexpr uint32_t UpdateModel = 0x9F25AE2F;   /* (guess) (model, 0) */
+constexpr uint32_t SetModelAnimation = 0xBB22B13B;   /* (guess) (model, parameter block) */
+constexpr uint32_t SetModelCallback = 0x9490E557;   /* (guess) (model, slot, function) returns the previous function */
 }  // namespace nid
 
 
