@@ -3,6 +3,51 @@
 
 using namespace libconv_machine;
 
+static void swap_CardTextureHook(SwapCtx &x) {
+    constexpr uint32_t kCardTextureOffset = 0x160000;
+    constexpr uint32_t kCardTextureWidth = 128;
+    constexpr uint32_t kCardTextureHeight = 256;
+    constexpr uint32_t kCardTextureBufferWidth = 256;
+
+    const uint32_t listPointer = x.arg(0);
+    const uint32_t mode = x.arg(2);
+    if (mode > 1) { x.ret(0); return; }
+
+    uint32_t list = x.at<uint32_t>(listPointer);
+    list = ehsys::EnableState(x, list, ehsys::kTexture2D);
+    list = ehsys::EnableState(x, list, ehsys::kBlend);
+    list = ehsys::SetTextureFunction(x, list, 3, 1);
+    list = ehsys::SetBlend(x, list, 0, 2, 3, 0, 0);
+    list = ehsys::DisableState(x, list, ehsys::kDepthTest);
+    list = ehsys::SetColor(x, list, 0xFFFFFFFF);
+    list = x.callNid(nid::FlushTexture, list);
+    list = x.callNid(nid::SetRenderTarget, list, kCardTextureOffset, 0xFFFFFFFF,
+        kCardTextureWidth, kCardTextureHeight, 3);
+    if (mode == 0) {
+        list = x.callNid(nid::DrawCardPicture, list, 0, 0, runtimeState(x).currentCardId);
+    }
+
+    list = x.callNid(nid::ResetRenderTarget, list);
+    list = x.callNid(nid::FlushTexture, list);
+    list = ehsys::EnableState(x, list, ehsys::kTexture2D);
+    list = ehsys::SetTextureMode(x, list, 3, 0, 0, 0);
+    const uint32_t edram = x.callImport("sceGeEdramGetAddr");
+    list = x.callNid(nid::SetTextureImage, list, 0, kCardTextureWidth, kCardTextureHeight,
+        kCardTextureBufferWidth, edram + kCardTextureOffset);
+    list = ehsys::SetTextureFunction(x, list, 0, 0);
+    list = ehsys::SetTextureWrap(x, list, 1, 1);
+    x.c->f[12].f = 0.0f;
+    x.c->f[13].f = 1.0f;
+    list = x.callNid(nid::SetUvOffset, list);
+    x.c->f[12].f = 0.84375f;
+    x.c->f[13].f = -0.6015625f;
+    list = x.callNid(nid::SetUvScale, list);
+    list = ehsys::EnableState(x, list, ehsys::kDepthTest);
+    x.at<uint32_t>(listPointer) = list;
+    x.ret(1);
+}
+static SwapReg reg_CardTextureHook({"libconv_machine.CardTextureHook", MODULE, fn::CardTextureHook, swap_CardTextureHook});
+
 static void swap_CloseLid(SwapCtx &x) {
     x.callLocal(fn::SetMeter, kLidClosedMeterValue);
     const uint32_t model = x.callLocal(fn::GetModel, kLidModelResourceId);
