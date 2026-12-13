@@ -1,0 +1,165 @@
+/* Shared declarations for the conversion machine module. */
+#pragma once
+#include "../common/swap.h"
+#include "../common/ehsys.h"
+#include <stddef.h>
+#include <stdint.h>
+
+#define MODULE "libconv_machine"
+namespace nid = ehsys::nid;
+
+namespace libconv_machine {
+
+constexpr uint32_t kBase = 0x08EFCA00;
+constexpr uint32_t off(uint32_t address) { return address - kBase; }
+
+namespace fn {
+constexpr uint32_t ModuleEntry = off(0x08EFCA00);
+constexpr uint32_t ConvInit = off(0x08EFCA08);
+constexpr uint32_t ConvUpdate = off(0x08EFCABC);
+constexpr uint32_t Term = off(0x08EFCBDC);
+constexpr uint32_t CompareResources12 = off(0x08EFCCE4);
+constexpr uint32_t FindResource12 = off(0x08EFCCF4);
+constexpr uint32_t ResetResources = off(0x08EFCD60);
+constexpr uint32_t LoadPoll = off(0x08EFCDFC);
+constexpr uint32_t GetPackResource = off(0x08EFCF64);
+constexpr uint32_t GetResource = off(0x08EFD090);
+constexpr uint32_t GetModel = off(0x08EFD264);
+constexpr uint32_t PackLoaded = off(0x08EFD3D4);
+constexpr uint32_t CompareResources = off(0x08EFD464);
+constexpr uint32_t FindResource = off(0x08EFD474);
+constexpr uint32_t ModuleLoaded = off(0x08EFD4F0);
+constexpr uint32_t Draw = off(0x08EFD550);
+constexpr uint32_t DrawBackground = off(0x08EFD940);
+constexpr uint32_t DrawMachine = off(0x08EFDAC8);
+constexpr uint32_t DrawAnimation = off(0x08EFDB98);
+constexpr uint32_t DrawMessage = off(0x08EFDCe4);
+constexpr uint32_t DrawCards = off(0x08EFDED8);
+constexpr uint32_t DrawFlash = off(0x08EFE5A4);
+constexpr uint32_t DrawDim = off(0x08EFE77C);
+constexpr uint32_t DrawName = off(0x08EFE840);
+constexpr uint32_t DrawHint = off(0x08EFE95C);
+constexpr uint32_t InitGraphics = off(0x08EFE9F8);
+constexpr uint32_t Begin3D = off(0x08EFEE28);
+constexpr uint32_t DrawLid = off(0x08EFF000);
+constexpr uint32_t DrawCard3D = off(0x08EFF1EC);
+constexpr uint32_t DrawResult3D = off(0x08EFF300);
+constexpr uint32_t AllocateModel = off(0x08EFF430);
+constexpr uint32_t FreeModel = off(0x08EFF440);
+constexpr uint32_t CardTextureHook = off(0x08EFF450);
+constexpr uint32_t SetCamera = off(0x08EFF5F4);
+constexpr uint32_t CloseLid = off(0x08EFF700);
+constexpr uint32_t Intro = off(0x08EFF74C);
+constexpr uint32_t Select = off(0x08EFFB78);
+constexpr uint32_t Insert = off(0x08EFFE34);
+constexpr uint32_t Convert = off(0x08F000D8);
+constexpr uint32_t Result = off(0x08F00AE0);
+constexpr uint32_t Ask = off(0x08F0101C);
+constexpr uint32_t PickCard = off(0x08F0122C);
+constexpr uint32_t SetMeter = off(0x08F0128C);
+constexpr uint32_t SetAnimation = off(0x08F0130C);
+constexpr uint32_t GetAnimation = off(0x08F01374);
+constexpr uint32_t AnimationLength = off(0x08F0139C);
+constexpr uint32_t PlayAnimationSounds = off(0x08F01408);
+}  // namespace fn
+
+struct PackResource {
+    uint16_t id;
+    uint16_t padding;
+    uint32_t buffer;
+    uint32_t pathFormat;
+};
+static_assert(sizeof(PackResource) == 12, "PackResource layout");
+
+struct Resource12 {
+    uint16_t id;
+    uint16_t padding;
+    uint32_t data;
+    uint32_t name;
+};
+static_assert(sizeof(Resource12) == 12, "Resource12 layout");
+
+struct ResourceHeader {
+    uint16_t id;
+    uint16_t unknown02;
+};
+static_assert(sizeof(ResourceHeader) == 4, "ResourceHeader layout");
+
+struct Resource16 {
+    uint16_t id;
+    uint16_t unknown02;
+    uint32_t unknown04;
+    uint32_t unknown08;
+    uint32_t unknown0C;
+};
+static_assert(sizeof(Resource16) == 16, "Resource16 layout");
+
+struct Resource20 {
+    uint16_t id;
+    uint16_t unknown02;
+    uint32_t unknown04;
+    uint32_t unknown08;
+    uint32_t unknown0C;
+    uint32_t unknown10;
+};
+static_assert(sizeof(Resource20) == 20, "Resource20 layout");
+
+struct CardPool {
+    uint32_t cardIds;
+    uint32_t count;
+};
+static_assert(sizeof(CardPool) == 8, "CardPool layout");
+
+struct PackLoadState {
+    uint8_t unknown0000[0xC70];
+    uint8_t flags;
+};
+static_assert(offsetof(PackLoadState, flags) == 0xC70, "PackLoadState flags offset");
+
+struct ConversionRuntimeState {
+    uint8_t unknown0000[0x5F80];
+    uint32_t unknown5F80;
+    uint16_t termStep;
+    uint8_t unknown5F86[0xCE];
+    uint16_t currentCardId;
+    uint8_t unknown6056[6];
+    uint8_t nameFontWidth;
+    uint8_t unknown605D[0x407];
+    uint32_t modelHeap;
+    uint32_t cardPictureCache;
+    uint8_t unknown646C[4];
+    uint32_t loadedModuleId;
+};
+static_assert(offsetof(ConversionRuntimeState, termStep) == 0x5F84, "runtime teardown step offset");
+static_assert(offsetof(ConversionRuntimeState, currentCardId) == 0x6054, "runtime card id offset");
+static_assert(offsetof(ConversionRuntimeState, nameFontWidth) == 0x605C, "runtime font width offset");
+static_assert(offsetof(ConversionRuntimeState, modelHeap) == 0x6464, "runtime model heap offset");
+static_assert(offsetof(ConversionRuntimeState, cardPictureCache) == 0x6468, "runtime picture cache offset");
+static_assert(offsetof(ConversionRuntimeState, loadedModuleId) == 0x6470, "runtime module id offset");
+
+constexpr uint32_t kPackResources = 0x08F0513C;
+constexpr uint32_t kPackResourceCount = 2;
+constexpr uint32_t kResources12 = 0x08F053DC;
+constexpr uint32_t kResource12Count = 39;
+constexpr uint32_t kResources16 = 0x08F056C8;
+constexpr uint32_t kResource16Count = 12;
+constexpr uint32_t kResources20 = 0x08F05768;
+constexpr uint32_t kResource20Count = 2;
+constexpr uint32_t kLanguageLetters = 0x08F050A8;
+constexpr uint32_t kCardPools = 0x08F05C20;
+
+constexpr uint32_t kPackLoadState = 0x09570000;
+constexpr uint32_t kPackLoadFlags = kPackLoadState + offsetof(PackLoadState, flags);
+constexpr uint32_t kConversionRuntimeState = 0x09500000;
+constexpr uint32_t kSoundScene = 336;
+constexpr uint32_t kPackDevice = 3;
+
+inline uint32_t here(SwapCtx &x, uint32_t address) { return x.moved(address, kBase); }
+inline PackResource &packResource(SwapCtx &x, uint32_t i) {
+    return x.at<PackResource>(here(x, kPackResources) + sizeof(PackResource) * i);
+}
+inline PackLoadState &packLoadState(SwapCtx &x) { return x.at<PackLoadState>(kPackLoadState); }
+inline ConversionRuntimeState &runtimeState(SwapCtx &x) { return x.at<ConversionRuntimeState>(kConversionRuntimeState); }
+inline void touch(Regions &regions, uint32_t address, uint32_t length) { regions.emplace_back(address, length); }
+
+}  // namespace libconv_machine
