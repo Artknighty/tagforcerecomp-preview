@@ -93,6 +93,41 @@ static void swap_DrawMachine(SwapCtx &x) {
 }
 static SwapReg reg_DrawMachine({"libconv_machine.DrawMachine", MODULE, fn::DrawMachine, swap_DrawMachine});
 
+static void swap_Begin3D(SwapCtx &x) {
+    uint32_t list = x.callNid(nid::BeginList, 2, 0);
+    list = x.callNid(nid::SetLight, list, 0, kGraphicsLightA);
+    list = x.callNid(nid::SetLight, list, 1, kGraphicsLightB);
+    list = x.callNid(nid::EnableLights, list);
+    list = x.callNid(nid::SetLightMode, list, 0);
+    list = x.callNid(nid::SetLightMode, list, 1);
+    list = x.callNid(nid::SetAmbientColour, list, 0xFF000000);
+    list = x.callNid(nid::SetDrawOffset, list, 1808, 1912);
+    list = x.callNid(nid::SetViewport, list, 2048, 2048, 480, 272);
+    list = x.callNid(nid::SetDepthRange, list, 0xFFFF, 0);
+    list = x.callNid(nid::SetBlend, list, 0, 2, 3, 0, 0);
+    list = x.callNid(nid::EnableState, list, 4);
+    list = x.callNid(nid::SetScissor, list, 0, 0, 480, 272);
+    list = x.callNid(nid::EnableState, list, 2);
+    list = x.callNid(nid::AlphaFunc, list, 6, 0, 255);
+    list = x.callNid(nid::EnableState, list, 7);
+    list = x.callNid(nid::DepthFunc, list, 7);
+    list = x.callNid(nid::SetBlendColor, list, 0xFF0000FF);
+
+    x.c->r[4] = list;
+    x.c->r[5] = 0x00404040;
+    x.c->f[12].f = 50.0f;
+    x.c->f[13].f = 100.0f;
+    list = x.callNidKeepRegs(nid::SetFog);
+    list = x.callNid(nid::DisableState, list, 7);
+    list = x.callNid(nid::SetTextureFilter, list, 1, 1);
+    x.callNid(nid::EndList, list);
+
+    x.callLocal(fn::SetCamera, 0);
+    x.callNid(nid::MatrixMode, 2);
+    x.ret(x.callNidKeepRegs(nid::LoadIdentity));
+}
+static SwapReg reg_Begin3D({"libconv_machine.Begin3D", MODULE, fn::Begin3D, swap_Begin3D});
+
 static void rotateCurrentMatrix(SwapCtx &x, uint32_t rotation, float angle) {
     x.c->f[12].f = angle;
     x.callNidKeepRegs(rotation);

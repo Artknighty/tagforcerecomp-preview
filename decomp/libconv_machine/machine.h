@@ -209,6 +209,8 @@ constexpr uint32_t kLidClosedMeterValue = 101;
 
 constexpr uint32_t kPackLoadState = 0x09570000;
 constexpr uint32_t kPackLoadFlags = kPackLoadState + offsetof(PackLoadState, flags);
+constexpr uint32_t kGraphicsLightA = kPackLoadState + 0xCB0;
+constexpr uint32_t kGraphicsLightB = kPackLoadState + 0xC74;
 constexpr uint32_t kConversionRuntimeState = 0x09500000;
 constexpr uint32_t kResult3DState = kConversionRuntimeState + 0x6C48;
 constexpr uint32_t kSoundScene = 336;
