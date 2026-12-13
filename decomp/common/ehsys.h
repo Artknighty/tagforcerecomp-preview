@@ -277,6 +277,16 @@ constexpr uint32_t ApplyTextureState = 0x02C26DF1;   /* (guess) (list) applies t
 constexpr uint32_t UpdateModel = 0x9F25AE2F;   /* (guess) (model, 0) */
 constexpr uint32_t SetModelAnimation = 0xBB22B13B;   /* (guess) (model, parameter block) */
 constexpr uint32_t SetModelCallback = 0x9490E557;   /* (guess) (model, slot, function) returns the previous function */
+constexpr uint32_t SetLight = 0x1C2A8EDD;   /* (guess) (list, light index, parameters) */
+constexpr uint32_t EnableLights = 0xD71FA940;   /* (guess) enables lighting */
+constexpr uint32_t SetLightMode = 0xA22C8F51;   /* (guess) (list, mode) */
+constexpr uint32_t SetAmbientColour = 0xD6E0AA6A;   /* (guess) (list, colour) */
+constexpr uint32_t SetDepthRange = 0x758DE09D;   /* (guess) (list, near, far) */
+constexpr uint32_t SetViewport = 0x0939B6BE;   /* (guess) (list, centre x, centre y, width, height) */
+constexpr uint32_t SetDrawOffset = 0xB56890DA;   /* (guess) (list, x, y) */
+constexpr uint32_t SetShadeMode = 0x5C1AEE8E;   /* (guess) (list, mode) */
+constexpr uint32_t SetFrontFace = 0xA36635DA;   /* (guess) (list, mode) */
+constexpr uint32_t SetFog = 0x917CC4D5;   /* (guess) (near in f12, far in f13, list, colour) */
 }  // namespace nid
 
 
