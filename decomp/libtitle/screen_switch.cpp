@@ -262,7 +262,7 @@ static SwapReg reg_SwitchScreen({"libtitle.SwitchScreen", MODULE, off(0x08eff100
 
 /* FUN_08efca34: the module's main loop. Initialise the flow, read how the game was started (ED2013FB), pick the first screen from that,
  * register two callbacks (FUN_08efcd18 / 08efcd20) and run FUN_08eff908 every frame until it returns 41. */
-static void swap_Main(SwapCtx &x) {
+[[maybe_unused]] static void swap_Main(SwapCtx &x) {
     State &s = state(x);
     x.callLocal(fn::InitFlow);
     x.callNid(nid::GetClock, kLaunchInfo);
@@ -292,7 +292,9 @@ static void swap_Main(SwapCtx &x) {
     x.callNid(nid::SetSceneCallbacks, 13, x.addr(fn::SceneEnterCallback), x.addr(fn::SceneLeaveCallback));
     while ((uint32_t)x.callLocal(fn::Tick) != 41) x.callNidKeepRegs(nid::WaitFrame);
 }
-static SwapReg reg_Main({"libtitle.Main", MODULE, off(0x08efca34), swap_Main});
+/* Not registered: this address is shared with another module's swap (Modules load at the same base), and until the swap table kept one
+ * swap per module this one was silently replaced, so it never ran. Left off until it is checked on the paths that reach it (see docs/DECOMP.md). */
+// static SwapReg reg_Main({"libtitle.Main", MODULE, off(0x08efca34), swap_Main});
 
 /* FUN_08efcd58(screen, sel, quiet): enter one of the title list screens (sel 14 = main list, 5/6 = the two sub lists, otherwise a plain
  * fade). `quiet` skips the fades and the background loads. */

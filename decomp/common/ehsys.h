@@ -70,7 +70,7 @@ constexpr uint32_t DrawSprite = 0xFDD168CA;   /* textured rectangle */
 constexpr uint32_t DrawSpriteResource = 0x7187E0F0;   /* (list, sprite, frameState) draws one sprite resource */
 constexpr uint32_t DrawText = 0xB89D38DC;
 constexpr uint32_t DrawTextAligned = 0x2A36F037;
-constexpr uint32_t DrawTextBox = 0x3BB2BAC6;   /* (x, y, width, height in 1/64 pixel, text, colour) text laid out in a box */
+constexpr uint32_t DrawTextBox = 0x3BB2BAC6;   /* (x, y, width, height in 1/64 pixel, text, characters to show) text laid out in a box; -1 shows it all (the Password Machine passes its typewriter count here) */
 constexpr uint32_t DrawWindow = 0xEF9B5D06;   /* draws a window block onto the command list */
 constexpr uint32_t EnableState = 0xF462EE6E;   /* GE state on */
 constexpr uint32_t EndList = 0x1EC5342B;
@@ -218,6 +218,7 @@ constexpr uint32_t ReadWholeFile = 0xBF3E9066;   /* (guess) (device, path, buffe
 constexpr uint32_t VoiceTableRow = 0xE167E1C0;   /* (guess) (story flag, pack, voice, voice-id table) the row of a character's voice table for a voice */
 constexpr uint32_t PasswordStart = 0x932AE9C8;   /* libpassword: opens the Password Machine screen */
 constexpr uint32_t PasswordStep = 0x516C75F9;   /* libpassword: one frame of it; non-zero when it closes */
+constexpr uint32_t PasswordDraw = 0x69B41C27;   /* libpassword: the screen's draw callback */
 constexpr uint32_t SelectCardStart = 0xBF2B46D7;   /* libselect_card: (0, 0, 0, 0) opens the card picker (the Labo's "Rental") */
 constexpr uint32_t SelectCardStep = 0x5B395307;   /* libselect_card: one frame of it; non-zero when it closes */
 constexpr uint32_t ConvMachineStart = 0x0BB25540;   /* libconv_machine: opens the Card Convert Machine */
@@ -228,6 +229,35 @@ constexpr uint32_t DuelRecordStart = 0x6ADB95DB;   /* libduelrecord: (heap or 0)
 constexpr uint32_t DuelRecordStep = 0x420F9405;   /* libduelrecord: one frame of it; non-zero when it closes */
 constexpr uint32_t TutorialListStart = 0x41015B0F;   /* libtutoriallist: (0, 0) opens the Tutorial list */
 constexpr uint32_t TutorialListStep = 0xCF2830FF;   /* libtutoriallist: one frame of it; non-zero when it closes */
+/* added with libpassword (the Password Machine) */
+constexpr uint32_t MemCopy = 0xAB7592FF;   /* memcpy (goes through the guest stores) */
+constexpr uint32_t Sine = 0x8637BCB2;   /* sine of the float argument (in f12, result in f0) */
+constexpr uint32_t ArchiveEntrySize = 0x316D8C28;   /* (pack, file inside it) the size of a file found in a loaded .ehp */
+constexpr uint32_t ReleaseSoundGroup = 0x6E42DDCD;   /* (guess) releases one group of sounds before a screen starts its own */
+constexpr uint32_t CountVisibleChars = 0x28BE130B;   /* (UTF-16 text) the characters it shows on screen: tags are not counted */
+constexpr uint32_t StripTextTags = 0x7B8EF3EC;   /* (destination, source) copies a UTF-16 text without its tags */
+constexpr uint32_t GetTextCursorX = 0xBF4D5B0C;   /* where the text engine stopped drawing, x in 1/64 pixel */
+constexpr uint32_t GetTextCursorY = 0xB3B5D3CF;   /* where the text engine stopped drawing, y in 1/64 pixel */
+constexpr uint32_t GetTextLineGap = 0x379BEA78;   /* the extra space between lines, added to the line height */
+constexpr uint32_t SampleGlyphSize = 0x826AE59C;   /* size of one character of the language: width << 16 | height, in 1/64 pixel */
+constexpr uint32_t GetTextColor = 0xDD69EDFB;   /* the colour SetTextColor last set */
+constexpr uint32_t GetFontSize = 0xBBB5D950;   /* (out width byte, out height byte) the font size SetFontSize last set */
+constexpr uint32_t FlushTexture = 0xB4F2178B;   /* (list) makes the GPU reload textures (used around drawing into video memory) */
+constexpr uint32_t SetRenderTarget = 0x5DE4869F;   /* (list, video memory offset, -1, width, height, pixel format) draws into an area of video memory */
+constexpr uint32_t ResetRenderTarget = 0xB9064026;   /* (list) back to drawing on the screen */
+constexpr uint32_t SetTextureImage = 0x3DE5C8DC;   /* (list, level, width, height, buffer width, address) the texture is a picture in memory */
+constexpr uint32_t CardFromPassword = 0x184577B1;   /* (8-digit number) the card id with this password, or a value outside the card ids */
+constexpr uint32_t CardIsInGame = 0xD53E9DC3;   /* (card id) non-zero when the card exists in this release */
+constexpr uint32_t CardPictureVariant = 0xFC6BA16C;   /* (guess) (card id) a value of the card's save record that picks the picture variant */
+constexpr uint32_t SetCardUnlocked = 0xACE47DFD;   /* (guess) (card id) sets bit 0 of the card's save record (what the Password Machine does for a found card) */
+constexpr uint32_t OpenCardPictureCache = 0x291D6262;   /* (guess) (memory, bytes, 0) sets up the card picture cache in a block of memory; returns its handle (libfield calls it CreatePool) */
+constexpr uint32_t CardPictureCacheReady = 0x2717C28C;   /* (guess) (cache) non-zero once it can be used */
+constexpr uint32_t CloseCardPictureCache = 0x5DBE93DB;   /* (guess) (cache) */
+constexpr uint32_t CardPictureCacheIdle = 0x101103B3;   /* (guess) (cache) non-zero once it has nothing left to do (after closing) */
+constexpr uint32_t ReadCardPicture = 0x8C5B148E;   /* (guess) (cache, card id, variant) starts loading a card's picture */
+constexpr uint32_t InitCardList = 0x1CC5878C;   /* (guess) (setup) hands the card frame pictures and the picture cache to the engine's card drawing (libfield calls it RegisterPanel) */
+constexpr uint32_t ClearCardList = 0xBFFBA174;   /* (guess) undoes InitCardList */
+constexpr uint32_t DrawCardPicture = 0xFD84C4D3;   /* (list, x, y, card id) draws a card's picture */
 }  // namespace nid
 
 
@@ -340,7 +370,7 @@ inline void SetTextColor(SwapCtx &x, uint32_t argb) { x.callNid(nid::SetTextColo
 inline void SetTextFlags(SwapCtx &x, uint32_t flags) { x.callNid(nid::SetTextFlags, flags); }                               /* 0x280 / 0x180: alignment by language */
 inline void DrawText(SwapCtx &x, int32_t px, int32_t py, int32_t maxWidth, uint32_t text) { x.callNid(nid::DrawText, px, py, maxWidth, text); }
 inline void DrawTextAligned(SwapCtx &x, int32_t px, int32_t py, int32_t width, uint32_t text) { x.callNid(nid::DrawTextAligned, px, py, width, text); }
-inline void DrawTextBox(SwapCtx &x, int32_t px, int32_t py, int32_t w, int32_t h, uint32_t text, uint32_t argb) { x.callNid(nid::DrawTextBox, px, py, w, h, text, argb); }
+inline void DrawTextBox(SwapCtx &x, int32_t px, int32_t py, int32_t w, int32_t h, uint32_t text, uint32_t maxChars) { x.callNid(nid::DrawTextBox, px, py, w, h, text, maxChars); }
 inline uint32_t MeasureTextBox(SwapCtx &x, int32_t width, int32_t height, uint32_t text) { return x.callNid(nid::MeasureTextBox, width, height, text); }
 inline uint32_t FitFontSize(SwapCtx &x, uint32_t maxWidth, uint32_t text) { return x.callNid(nid::FitFontSize, maxWidth, text); }
 inline int32_t TextWidth(SwapCtx &x, uint32_t text) { return (int32_t)x.callNid(nid::MeasureTextWidth, text); }

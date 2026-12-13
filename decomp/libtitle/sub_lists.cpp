@@ -461,7 +461,7 @@ static SwapReg reg_StartLogoWith({"libtitle.StartLogoWith", MODULE, off(0x08eff0
 
 /* FUN_08eff45c: the "really quit / continue" dialog flow (arg1 0..4). The pad's button 8 skips it. The dialog (message 73) answers 1 = yes
  * (step 2), 4 or closed = no (step 3). Once the window has closed: step 2 -> arg0 5, step 3 -> back to screen 9 step 6, step 4 -> arg0 4. */
-static void swap_QuitDialogStep(SwapCtx &x) {
+[[maybe_unused]] static void swap_QuitDialogStep(SwapCtx &x) {
     State &s = state(x);
     const uint32_t w = kWindowA;
     Window &window = x.at<Window>(w);
@@ -490,7 +490,9 @@ static void swap_QuitDialogStep(SwapCtx &x) {
         x.callNid(nid::ResetWindow, w);
     }
 }
-static SwapReg reg_QuitDialogStep({"libtitle.QuitDialogStep", MODULE, off(0x08eff45c), swap_QuitDialogStep});
+/* Not registered: this address is shared with another module's swap (Modules load at the same base), and until the swap table kept one
+ * swap per module this one was silently replaced, so it never ran. Left off until it is checked on the paths that reach it (see docs/DECOMP.md). */
+// static SwapReg reg_QuitDialogStep({"libtitle.QuitDialogStep", MODULE, off(0x08eff45c), swap_QuitDialogStep});
 
 /* FUN_08f02884(a, b): push scene 13 onto the scene stack (ehsys 551A8EF2) after resetting the overlay; returns a & 0xFFFF */
 static void swap_PushScene13(SwapCtx &x) {

@@ -14,7 +14,7 @@ bool host_module_loaded(const char *name);
 namespace {
 std::vector<Swap> &registry() { static std::vector<Swap> r; return r; }
 struct Active { Swap s; const GenModule *mod; };
-std::map<uint32_t, Active> g_active;      /* by guest address */
+std::map<uint32_t, std::vector<Active>> g_active;   /* by guest address: Modules loaded at the same base can each have a swap there */
 bool g_verify;
 std::vector<std::string> g_verify_only;   /* TF_DECOMP_VERIFY_ONLY=prefix,prefix: verify only swaps whose name starts with one of these (the others run without the check) */
 int g_in_original;   /* >0 while verify runs the original: no swap fires inside it, so the original runs entirely as generated */
@@ -68,11 +68,13 @@ static bool verifyWanted(const char *name) {
 bool swap_hook(CPU *c) {
     const auto it = g_active.find(g_hook_cur);
     if (it == g_active.end() || g_in_original) return false;
-    const Swap &s = it->second.s;
-    if (!host_module_loaded(s.module)) return false;
-    static std::set<uint32_t> seen;
-    if (seen.insert(g_hook_cur).second) fprintf(stderr, "[decomp] first call of %s\n", s.name);
-    SwapCtx x{c, it->second.mod, it->second.mod->base};
+    const Active *a = nullptr;
+    for (const Active &e : it->second) if (host_module_loaded(e.s.module)) { a = &e; break; }
+    if (!a) return false;
+    const Swap &s = a->s;
+    static std::set<std::string> seen;   /* by name: Modules at the same base share addresses */
+    if (seen.insert(s.name).second) fprintf(stderr, "[decomp] first call of %s\n", s.name);
+    SwapCtx x{c, a->mod, a->mod->base};
     /* a swap behaves like the function it replaces: the registers the callee must preserve (s0-s7, gp, sp, fp, ra) come back unchanged */
     uint32_t saved[12]; for (int i = 0; i < 8; i++) saved[i] = c->r[16 + i]; for (int i = 0; i < 4; i++) saved[8 + i] = c->r[28 + i];
     if (g_verify && (s.pure || s.regions) && verifyWanted(s.name)) verify(x, s); else s.fn(x);
@@ -150,12 +152,14 @@ void decomp_init(void) {
         if (skipped) continue;
         for (unsigned i = 0; i < nm; i++) if (!strcmp(gm[i].name, s.module)) {
             const uint32_t addr = gm[i].base + s.offset;
-            g_active[addr] = {s, &gm[i]}; hook_install(addr, swap_hook); n++; break;
+            std::vector<Active> &at = g_active[addr];
+            if (at.empty()) hook_install(addr, swap_hook);
+            at.push_back({s, &gm[i]}); n++; break;
         }
     }
     /* coverage: how much of each module is swapped */
     std::map<std::string, int> perModule;
-    for (auto &kv : g_active) perModule[kv.second.mod->name]++;
+    for (auto &kv : g_active) for (const Active &a : kv.second) perModule[a.mod->name]++;
     for (auto &kv : perModule) for (unsigned i = 0; i < nm; i++) if (!strcmp(gm[i].name, kv.first.c_str()))
         fprintf(stderr, "[decomp] %s: %d of %u functions swapped\n", kv.first.c_str(), kv.second, gm[i].nfns);
     fprintf(stderr, "[decomp] %d swap(s) active%s\n", n, g_verify ? " (verify on)" : "");
