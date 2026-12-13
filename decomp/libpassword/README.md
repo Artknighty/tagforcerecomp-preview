@@ -2,7 +2,7 @@
 
 The screen where the player types an 8-digit card password to get that card. It is the first entry of the Labo debug menu (`liblabo`). The module is `USRDIR/gmodule/libpassword.prx`, loaded at `0x08efca00`. Its pictures, keypad animations, digit tubes and texts are in `labo/password.ehp`.
 
-All 33 functions of the module are C++ swaps here (`TF_DECOMP`, see `docs/DECOMP.md`).
+All 33 functions of the module are C++ swaps here (`TF_DECOMP`, see `docs/DECOMP.md`). The game loads the module at `0x08efca00` (from the Labo test path) or at `0x091C4600` (in the story and beside the Labo menu); the swaps run in both copies, and every address of the module's own data goes through `here()` so it follows the copy that is running.
 
 ## How the screen runs
 
@@ -26,6 +26,8 @@ A card counts when its id is 4007..6957, `CardIsInGame` says yes, and it is not 
 Data tables are read from guest memory at their EU addresses (resource table `0x08F03F30`, pack name `0x08F04040`, language letters `0x08F04054`, blocked cards `0x08F0405C`, the two jump tables), not copied into the source.
 
 ## Testing notes
+
+- The `0x091C4600` copy was checked the same way, hosted by the real Labo menu (a test mod opened scene 9; the Labo's Password Machine entry loads that copy): the same button script, shifted 162 frames, gives the same scene/step timeline with the swaps on and off, and the same 288,558 engine calls (used arguments and floats). Captures could not decide here: two runs of the same build already differ in about half of them (text smoothing next to the Labo).
 
 - Normal play cannot open this screen in the recomp. It is a Labo sub-screen, and the recomp only has a translation of it at `0x08efca00`, where the Labo itself is loaded.
 - A throwaway test mod (not in the repository) did this instead:

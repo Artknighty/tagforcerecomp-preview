@@ -38,3 +38,5 @@ libdeck_swap	09F7E200	USRDIR/gmodule/libdeck_swap.prx	libdeck_swap
 libpassword	091C4600	USRDIR/gmodule/libpassword.prx	libpassword
 libconv_machine	091C4600	USRDIR/gmodule/libconv_machine.prx	libconv_machine
 libselect_card	091C4600	USRDIR/gmodule/libselect_card.prx	libselect_card
+# variante: o Card Convert Machine abre a escolha de carta junto dele (medido no menu Labo, com o libconv_machine na 091C4600)
+libselect_card	09003100	USRDIR/gmodule/libselect_card.prx	libselect_card

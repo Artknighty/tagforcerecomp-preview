@@ -18,6 +18,8 @@ struct SwapCtx {
     uint32_t arg(int i) const { return c->r[4 + i]; }
     void ret(uint32_t v) { c->r[2] = v; }
     uint32_t addr(uint32_t offset) const { return base + offset; }
+    /* An address of this module's own code or data, written as it is in the copy loaded at writtenBase, moved to the copy running now. */
+    uint32_t moved(uint32_t address, uint32_t writtenBase) const { return address - writtenBase + base; }
     uint8_t *mem(uint32_t guest) const { return mem_ptr(guest); }
     template <class T> T &at(uint32_t guest) const { return *(T *)mem_ptr(guest); }
     /* Calls into the game with up to 8 arguments; the result is r2. */

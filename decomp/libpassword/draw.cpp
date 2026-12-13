@@ -171,14 +171,14 @@ static void swap_DrawMessages(SwapCtx &x) {
     const uint16_t step = s.step;
     switch (s.scene) {
     case kSceneIntro:
-        x.callNid(nid::DrawTextBox, kMessageX, kMessageTop << 6, kMessageWidth, kMessageBoxHeight, kTextAddr, s.textShown);
+        x.callNid(nid::DrawTextBox, kMessageX, kMessageTop << 6, kMessageWidth, kMessageBoxHeight, here(x, kTextAddr), s.textShown);
         break;
     case kSceneInput:
-        x.callNid(nid::DrawTextBox, kMessageX, kMessageTop << 6, kMessageWidth, kMessageBoxHeight, kTextAddr, 0xFFFFFFFFu);
+        x.callNid(nid::DrawTextBox, kMessageX, kMessageTop << 6, kMessageWidth, kMessageBoxHeight, here(x, kTextAddr), 0xFFFFFFFFu);
         break;
     case kSceneCheck:
         if (step == 0) { textCursor = false; y -= scrolled(x); }
-        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, kTextAddr, s.textShown);
+        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, here(x, kTextAddr), s.textShown);
         break;
     case kSceneFound: {
         const int32_t timer = s.timer;
@@ -199,32 +199,32 @@ static void swap_DrawMessages(SwapCtx &x) {
         else if (step == 3 && timer >= 30) ehsys::SetTextColor(x, fadeColour((60 - timer) * 255 / 30));   /* and out */
         if (step == 8 || step == 0) { textCursor = false; y -= scrolled(x); }
         if (step < 4) {
-            drawMessage(x, y, kTextAddr, s.textShown);
+            drawMessage(x, y, here(x, kTextAddr), s.textShown);
             y = textBottom(x) + 16;
         }
         if (step == 2) {   /* the name while it is typed, shrunk to fit the line */
-            const uint32_t size = x.callNid(nid::FitFontSize, 16768, kNameFullAddr) & 0xFF;
+            const uint32_t size = x.callNid(nid::FitFontSize, 16768, here(x, kNameFullAddr)) & 0xFF;
             GuestStack saved(x, 16);
             x.callNid(nid::GetFontSize, saved.addr() + 15, saved.addr() + 14);
             ehsys::SetFontSize(x, size, x.at<uint8_t>(saved.addr() + 14));
-            ehsys::DrawText(x, 2176, y << 6, 16768, kNameShownAddr);
+            ehsys::DrawText(x, 2176, y << 6, 16768, here(x, kNameShownAddr));
             ehsys::SetFontSize(x, x.at<uint8_t>(saved.addr() + 15), x.at<uint8_t>(saved.addr() + 14));
         } else if (step >= 3) {
-            ehsys::DrawTextAligned(x, 2176, y << 6, 16768, kNameShownAddr);
+            ehsys::DrawTextAligned(x, 2176, y << 6, 16768, here(x, kNameShownAddr));
         }
-        if (step >= 6) drawMessage(x, textBottom(x) + 16, kText2Addr, s.text2Shown);
+        if (step >= 6) drawMessage(x, textBottom(x) + 16, here(x, kText2Addr), s.text2Shown);
         if (step >= 7) x.callLocal(fn::DrawCardHelp, (uint32_t)(textBottom(x) + 4));
         break;
     }
     case kSceneNotFound:
         if (step == 4 || step == 0) { textCursor = false; y -= scrolled(x); }
-        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, kTextAddr, s.textShown);
-        if (step >= 2) drawMessage(x, textBottom(x) + 12, kText2Addr, s.text2Shown);
+        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, here(x, kTextAddr), s.textShown);
+        if (step >= 2) drawMessage(x, textBottom(x) + 12, here(x, kText2Addr), s.text2Shown);
         if (step >= 3) x.callLocal(fn::DrawCardHelp, (uint32_t)(textBottom(x) + 4));
         break;
     case kSceneQuit:
         if (step == 3 || step == 0) { textCursor = false; y -= scrolled(x); }
-        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, kTextAddr, s.textShown);
+        x.callNid(nid::DrawTextBox, kMessageX, (uint32_t)(y << 6), kMessageWidth, kMessageBoxHeight, here(x, kTextAddr), s.textShown);
         if (step >= 2) x.callLocal(fn::DrawCardHelp, (uint32_t)(textBottom(x) + 4));
         break;
     default:

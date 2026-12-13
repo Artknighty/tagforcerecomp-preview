@@ -1,6 +1,7 @@
 #include "common/swap.h"
 #include "../runtime/mods/hooks.h"
 #include "../runtime/core/gameid.h"
+#include <cctype>
 #include <map>
 #include <set>
 #include <string>
@@ -69,7 +70,7 @@ bool swap_hook(CPU *c) {
     const auto it = g_active.find(g_hook_cur);
     if (it == g_active.end() || g_in_original) return false;
     const Active *a = nullptr;
-    for (const Active &e : it->second) if (host_module_loaded(e.s.module)) { a = &e; break; }
+    for (const Active &e : it->second) if (host_module_loaded(e.mod->name)) { a = &e; break; }
     if (!a) return false;
     const Swap &s = a->s;
     static std::set<std::string> seen;   /* by name: Modules at the same base share addresses */
@@ -131,6 +132,18 @@ bool swap_module_ctx(const char *moduleName, CPU *c, SwapCtx &out) {
 
 void decomp_register(const Swap &s) { registry().push_back(s); }
 
+/* Which generated modules a swap applies to. A PRX can be translated for several bases (tools/translator/modules.tsv: the first row is
+ * named after the module, the others <module>_<base>). A swap that names the plain module ("libpassword") runs in every copy, so its
+ * code must place the module's own data relative to x.base (SwapCtx::moved); one that names a copy ("libcharalist_08eeb400") runs only there. */
+static bool sameModule(const char *generated, const char *wanted) {
+    const size_t n = strlen(wanted);
+    if (strncmp(generated, wanted, n)) return false;
+    if (!generated[n]) return true;
+    if (generated[n] != '_' || strlen(generated + n + 1) != 8) return false;
+    for (const char *p = generated + n + 1; *p; p++) if (!isxdigit((unsigned char)*p)) return false;
+    return true;
+}
+
 void decomp_init(void) {
     const char *e = getenv("TF_DECOMP");
     if (e && !strcmp(e, "off")) { fprintf(stderr, "[decomp] disabled (TF_DECOMP=off)\n"); return; }
@@ -150,11 +163,11 @@ void decomp_init(void) {
         bool skipped = false;
         for (const std::string &k : skip) if (!strncmp(s.name, k.c_str(), k.size())) skipped = true;
         if (skipped) continue;
-        for (unsigned i = 0; i < nm; i++) if (!strcmp(gm[i].name, s.module)) {
+        for (unsigned i = 0; i < nm; i++) if (sameModule(gm[i].name, s.module)) {
             const uint32_t addr = gm[i].base + s.offset;
             std::vector<Active> &at = g_active[addr];
             if (at.empty()) hook_install(addr, swap_hook);
-            at.push_back({s, &gm[i]}); n++; break;
+            at.push_back({s, &gm[i]}); n++;
         }
     }
     /* coverage: how much of each module is swapped */

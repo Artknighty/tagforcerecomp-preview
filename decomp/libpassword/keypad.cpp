@@ -26,7 +26,7 @@ static void swap_IsLockedCard(SwapCtx &x) {
     int32_t low = 0, high = kLockedCardCount - 1;
     while (low <= high) {
         const int32_t middle = (low + high) / 2;
-        const int32_t value = x.at<uint16_t>(kLockedCards + 2 * middle);
+        const int32_t value = x.at<uint16_t>(here(x, kLockedCards) + 2 * middle);
         if (value == card) { x.ret(1); return; }
         if (value < card) low = middle + 1; else high = middle - 1;
     }
@@ -102,7 +102,7 @@ static void swap_SelectKey(SwapCtx &x) {
     }
     x.callLocal(fn::SetKeyAnimation, x.arg(0), cursorAnimation(x));
 }
-static void regions_Cursor(SwapCtx &, Regions &r) { touch(r, kCursorAddr, 2); }
+static void regions_Cursor(SwapCtx &x, Regions &r) { touch(r, here(x, kCursorAddr), 2); }
 static SwapReg reg_SelectKey({"libpassword.SelectKey", MODULE, fn::SelectKey, swap_SelectKey, false, regions_Cursor});
 
 /* FUN_08efe3dc: redraws the tubes from the typed digits: the digits, the input cursor in the next tube, blanks after it */
@@ -123,5 +123,5 @@ static void swap_ResetKeypad(SwapCtx &x) {
     x.callLocal(fn::SelectKey, 0);
     x.callLocal(fn::RefreshDigits);
 }
-static void regions_ResetKeypad(SwapCtx &, Regions &r) { touch(r, kCursorAddr, 3); }
+static void regions_ResetKeypad(SwapCtx &x, Regions &r) { touch(r, here(x, kCursorAddr), 3); }
 static SwapReg reg_ResetKeypad({"libpassword.ResetKeypad", MODULE, fn::ResetKeypad, swap_ResetKeypad, false, regions_ResetKeypad});

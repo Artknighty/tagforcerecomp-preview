@@ -182,9 +182,12 @@ constexpr int32_t kMessageTop = 83;              /* top of the message window, i
 constexpr int32_t kMessageHeight = 151;          /* pixels; texts scroll up by this much when the window is emptied */
 constexpr uint32_t kMessageX = 1920, kMessageWidth = 17280, kMessageBoxHeight = 9664;
 
-inline PasswordState &state(SwapCtx &x) { return x.at<PasswordState>(kState); }
-inline Resource &resource(SwapCtx &x, int32_t i) { return x.at<Resource>(kResources + sizeof(Resource) * i); }
-inline uint8_t &load(SwapCtx &x) { return x.at<uint8_t>(kLoad); }
+/* The module's own data, written at the addresses of the copy loaded at kBase; the game also loads the module at 0x091C4600 (in the
+ * story), so every use goes through here() to reach the copy that is running. */
+inline uint32_t here(SwapCtx &x, uint32_t address) { return x.moved(address, kBase); }
+inline PasswordState &state(SwapCtx &x) { return x.at<PasswordState>(here(x, kState)); }
+inline Resource &resource(SwapCtx &x, int32_t i) { return x.at<Resource>(here(x, kResources) + sizeof(Resource) * i); }
+inline uint8_t &load(SwapCtx &x) { return x.at<uint8_t>(here(x, kLoad)); }
 inline uint32_t loadStep(SwapCtx &x) { return (load(x) >> kLoadStepShift) & kLoadStepMask; }
 inline void setLoadStep(SwapCtx &x, uint32_t s) { load(x) = (uint8_t)((load(x) & ~(kLoadStepMask << kLoadStepShift)) | ((s & kLoadStepMask) << kLoadStepShift)); }
 
