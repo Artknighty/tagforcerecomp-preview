@@ -60,3 +60,30 @@
 08840aa4	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
 08840ae8	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
 08840b3c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08816c3c	verified	02 softfloat	replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls
+08816c64	verified	02 softfloat	replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls; divide by zero stops at the same break
+088171d8	verified	02 softfloat	replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls; divide by zero stops at the same break
+08817784	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+088178b4	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08817920	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08817978	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+088179a8	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+088179f4	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08817c5c	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08817d70	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+088180b8	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818120	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818194	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+0881850c	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818730	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818894	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+0881891c	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+088189a4	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818a2c	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818ab4	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818b3c	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818bc4	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818ca0	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818d74	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818db8	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)
+08818dec	verified	02 softfloat	not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values)

@@ -55,6 +55,8 @@ struct Swap {
      * entry; memory is restored before the original runs and both results are compared. Neither: not verifiable (kernel objects etc). */
     bool pure = false;
     void (*regions)(SwapCtx &x, Regions &out) = nullptr;
+    /* Which registers hold the answer, for TF_DECOMP_VERIFY: r2 (default), r2 and r3 (64-bit numbers and doubles), or f0 (floats). */
+    enum Result : uint8_t { InR2, InR2R3, InF0 } result = InR2;
 };
 void decomp_register(const Swap &s);
 void decomp_init(void);   /* call once the module table is available */
