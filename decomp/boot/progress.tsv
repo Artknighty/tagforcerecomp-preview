@@ -1,0 +1,62 @@
+# BOOT decomp status notes (read by tools/decomp/boot_progress.py): address, status, batch, note
+# the window path (before this file) was checked with captures in 11 sessions, see README.md
+08848a14	verified	window path	captures matched with swaps on/off (earlier work)
+088418b8	verified	window path	captures matched with swaps on/off (earlier work)
+08842808	verified	window path	captures matched with swaps on/off (earlier work)
+08841b8c	verified	window path	captures matched with swaps on/off (earlier work)
+08843984	verified	window path	captures matched with swaps on/off (earlier work)
+0884a1fc	verified	window path	captures matched with swaps on/off (earlier work)
+08849f44	verified	window path	captures matched with swaps on/off (earlier work)
+08849e40	verified	window path	captures matched with swaps on/off (earlier work)
+08849fb8	verified	window path	captures matched with swaps on/off (earlier work)
+0884a4a0	verified	window path	captures matched with swaps on/off (earlier work)
+08849b0c	verified	window path	captures matched with swaps on/off (earlier work)
+088493cc	verified	window path	captures matched with swaps on/off (earlier work)
+0884a2c8	verified	window path	captures matched with swaps on/off (earlier work)
+0884a3d0	verified	window path	captures matched with swaps on/off (earlier work)
+0884a23c	verified	window path	captures matched with swaps on/off (earlier work)
+0884a344	verified	window path	captures matched with swaps on/off (earlier work)
+08849a94	verified	window path	captures matched with swaps on/off (earlier work)
+08841ad4	verified	window path	captures matched with swaps on/off (earlier work)
+08841b20	verified	window path	captures matched with swaps on/off (earlier work)
+0884038c	verified	window path	captures matched with swaps on/off (earlier work)
+08843aa0	verified	window path	captures matched with swaps on/off (earlier work)
+0884368c	verified	window path	captures matched with swaps on/off (earlier work)
+08841e9c	verified	window path	captures matched with swaps on/off (earlier work)
+08842c68	verified	window path	captures matched with swaps on/off (earlier work)
+088435b4	verified	window path	captures matched with swaps on/off (earlier work)
+08843808	todo		C++ helper placeSprite exists in window_layout.cpp, not registered as a swap yet
+088439cc	verified	window path	captures matched with swaps on/off (earlier work)
+0880a5b4	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880a694	verified	01 clib	replay identical on/off (calls a game compare function, so not run twice by TF_DECOMP_VERIFY)
+0880cdd4	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880cdfc	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880da9c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880db10	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880db70	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880dbb0	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880dc98	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880dd1c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880de40	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880e140	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880ff70	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0880ffa8	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08810fd0	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0881106c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811118	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811218	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811258	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0881128c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811324	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+0881133c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811458	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+088115e0	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08811648	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+088409ac	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+088409e4	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840a08	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840a44	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840a64	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840aa4	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840ae8	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
+08840b3c	verified	01 clib	replay identical on/off; TF_DECOMP_VERIFY clean in replay and direct-call test
