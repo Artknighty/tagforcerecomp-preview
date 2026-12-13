@@ -10,6 +10,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | Window drawing, layout and input | [window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window_layout.cpp](window_layout.cpp), [window_update.cpp](window_update.cpp) | 26 |
 | C library: memory, byte texts, 16-bit texts, random numbers, search | [clib.cpp](clib.cpp), [clib.h](clib.h) | 33 |
 | Arithmetic: 64-bit integers, software `double` and float conversions | [softfloat.cpp](softfloat.cpp), [softfloat.h](softfloat.h) | 27 |
+| C library: numbers from text (`strtol` family), the big numbers behind printing and reading doubles | [numtext.cpp](numtext.cpp), [numtext.h](numtext.h) | 27 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -96,3 +97,34 @@ All 27 were called directly from a test-only plugin under `TF_DECOMP_VERIFY` (wh
 about 76,000 calls with random numbers, ±0, infinities, NaNs, denormals, values near overflow and short mantissas that make exact
 ties, with no difference. A deliberately wrong build was caught on every call. Dividing by zero stops at the same `break` with
 the swap and the original.
+
+## Numbers and text ([numtext.cpp](numtext.cpp), [numtext.h](numtext.h))
+
+Reading a whole number out of text, and the "big number" helpers the C library uses to turn a double into its exact decimal digits
+and back. A `BigNumber` is a whole number of any size stored as 32-bit words, lowest first; spare ones are kept in 16 free lists in
+the library state (+76, by size class), and the powers 5^4, 5^8, ... are made once and kept there too (+72).
+
+| Address | Swap | What it does |
+|---|---|---|
+| `0880BF10` | `ErrorCodeAddress` | where `errno` is (the first word of the library state) |
+| `08812784`, `08812948` | `TextToLongWithState`, `TextToLong` | `strtol`: spaces, sign, `0x`, digits in base 2..36 while they fit; too big gives the largest value and `errno` = 34 |
+| `08812C68`, `08812E14` | `TextToUnsignedLongWithState`, `TextToUnsignedLong` | `strtoul` |
+| `08812998`, `08812E64` | `TextToLongLongWithState`, `TextToUnsignedLongLongWithState` | `strtoll`, `strtoull` (answers in r2:r3) |
+| `088126F8`, `08812738` | `TextToDouble`, `TextToFloat` | `strtod` / `strtof`: call the library's reader at `088116A4` (still generated) |
+| `0880E700`, `0880E7B8`, `0880EB54` | `BigNumberAlloc`, `BigNumberFree`, `BigNumberFromInt` | take one from its free list or allocate it; give it back; a one-word number |
+| `0880E7E4`, `0880E8F4` | `BigNumberMultiplyAdd`, `BigNumberFromDigits` | `n * m + a` (grows the number when full); a number from decimal digits |
+| `0880EB88`, `0880EDA0`, `0880EEB8` | `BigNumberMultiply`, `BigNumberMultiplyByPowerOf5`, `BigNumberShiftLeft` | `a * b`; `n * 5^k`; `n << k` |
+| `0880EFF0`, `0880F058`, `0880A87C` | `BigNumberCompare`, `BigNumberSubtract`, `BigNumberQuotientDigit` | compare; `|a - b|`; the next printed digit (`b / S`, leaving the remainder) |
+| `0880EA14`, `0880EA9C` | `LeadingZeroBits`, `TrailingZeroBits` | zero bits above the top 1 / below the lowest 1 (the second also shifts the word) |
+| `0880F244`, `0880F368`, `0880F4CC` | `BigNumberToDouble`, `DoubleToBigNumber`, `BigNumberRatio` | between big numbers and doubles; `a / b` as a double |
+| `0880F1D4`, `0880F56C` | `DoubleUnitInLastPlace`, `PowerOf10` | one unit in a double's last place; `10^n` (table up to 1e23, then multiplied by 10) |
+
+The products and differences are worked on 16-bit halves, in the same order of reads and writes as the original, so the memory
+ends up the same. One surprise kept: after subtracting, `BigNumberQuotientDigit` checks the top word as it was *before* the
+subtraction to decide whether to drop zero words.
+
+Checked: these do not run in the replays. A test-only plugin made 30,000 random calls of all 27 (big numbers built from digits,
+multiplied, shifted, subtracted, divided; numbers read from random texts in many bases, with signs, `0x`, overflow; doubles read
+from random decimal texts): a running hash of every answer and every big number made was the same with the swaps on and with
+them skipped (`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` found no difference in the 13 that declare what they write.
+
