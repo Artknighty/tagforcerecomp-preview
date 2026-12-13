@@ -63,7 +63,7 @@ constexpr uint32_t StencilOp = off(0x08806EE0);
 constexpr uint32_t BlendFunc = off(0x08806F14);
 constexpr uint32_t BoneMatrix = off(0x08806F6C);
 constexpr uint32_t MorphWeight = off(0x08807034);
-/* the same settings, taking the context explicitly (not decompiled yet; the wrappers below pass the current context) */
+/* the same settings, taking the context explicitly (the wrappers pass the current context); see gu_context.cpp */
 constexpr uint32_t CtxSetParam494 = off(0x088077BC);
 constexpr uint32_t CtxDepthRange = off(0x08807B18);
 constexpr uint32_t CtxDepthOffset = off(0x08807BC0);
@@ -77,7 +77,13 @@ constexpr uint32_t CtxShadeModel = off(0x08808058);
 constexpr uint32_t CtxDrawSprite = off(0x0880763C);
 constexpr uint32_t CtxTextureMode = off(0x08807F94);
 constexpr uint32_t CtxScissor = off(0x08807FD8);
-/* hands the list written so far to the graphics chip when drawing straight to it (not decompiled yet) */
+constexpr uint32_t CtxSignal = off(0x08807070);
+constexpr uint32_t CtxLightColorDiffuse = off(0x08807EE4), CtxLightColorSpecular = off(0x08807F38), CtxLightColorDiffuseSpecular = off(0x08807F50);
+constexpr uint32_t SignalHandler = off(0x08808084), FinishHandler = off(0x08808100), InitContexts = off(0x08808130);
+constexpr uint32_t SetDisplayHooks = off(0x08805754);
+constexpr uint32_t DebugOpen = off(0x088086F0), DebugToggle = off(0x0880874C), DebugSetDisplay = off(0x08808760), DebugSetDraw = off(0x0880877C);
+constexpr uint32_t SetVblankHandler = off(0x08808790);
+/* hands the list written so far to the graphics chip when drawing straight to it */
 constexpr uint32_t UpdateListEnd = off(0x0880823C);
 }  // namespace fn
 
@@ -86,6 +92,22 @@ constexpr uint32_t kCurrentGuContext = 0x088EF5E8;
 constexpr uint32_t kGuListWrite = 8;
 /* the upper half the game's code loads to reach that pointer (some functions leave it in r2) */
 constexpr uint32_t kCurrentGuContextHigh = 0x088F0000;
+/* the library's state block: +12 not drawing straight to the chip, +24 the chip's list id, +72 the current context pointer
+ * (kCurrentGuContext); then five contexts of 252 bytes from 0x088EF5EC */
+constexpr uint32_t kGuState = 0x088EF5A0, kGuStateDirectOff = 12, kGuStateListId = 24;
+constexpr uint32_t kGuContexts = 0x088EF5EC, kGuContextSize = 252, kGuContextCount = 5;
+constexpr uint32_t kGuPending = 0x088EF570;   /* two words cleared at start */
+/* the debug text screen: its video memory address, its settings, whether it is shown and opened */
+constexpr uint32_t kDebugVram = 0x088F7EF8, kDebugDisplay = 0x088F7EFC, kDebugDrawSize = 0x088F7F00, kDebugDisplaySize = 0x088F7F08;
+constexpr uint32_t kDebugShown = 0x088EFEE8, kDebugOpened = 0x088EFEEC;
+constexpr uint32_t kDebugHooks[4] = {0x0880847C, 0x0880874C, 0x08808760, 0x0880877C};   /* flush, toggle, display, draw */
+/* the light-colour jump table (its address is what some paths leave in r2) */
+constexpr uint32_t kLightColorTable = 0x08870BF0;
+/* the vertical-blank interrupt number */
+constexpr uint32_t kVblankInterrupt = 30;
+/* context words */
+constexpr uint32_t kGuScissorOn = 36, kGuScissor = 40;   /* x0, y0, x1, y1 */
+constexpr uint32_t kGuDepthNear = 84, kGuDepthFar = 88, kGuDepthOffset = 92;
 /* other context words used here */
 constexpr uint32_t kGuSpriteSize = 56;         /* 4 words kept for sprite drawing */
 constexpr uint32_t kGuTextureFunctionHigh = 96; /* bits kept above the texture function's two settings */
@@ -99,8 +121,11 @@ constexpr uint32_t kTextureBiasScale = 0x088E99A4, kFogOne = 0x088E99A8;
 namespace ge {
 constexpr uint32_t ViewportScaleX = 0x42, ViewportScaleY = 0x43, ViewportCentreX = 0x45, ViewportCentreY = 0x46;
 constexpr uint32_t OffsetX = 0x4C, OffsetY = 0x4D;
-constexpr uint32_t AmbientColour = 0x55, AmbientAlpha = 0x58;
-constexpr uint32_t MaterialAmbientColour = 0x5C, MaterialAmbientAlpha = 0x5D;
+constexpr uint32_t MaterialEmissive = 0x54, MaterialAmbient = 0x55, MaterialDiffuse = 0x56, MaterialSpecular = 0x57, MaterialAlpha = 0x58;
+constexpr uint32_t SceneAmbient = 0x5C, SceneAmbientAlpha = 0x5D;
+constexpr uint32_t Signal = 0x0E, End = 0x0C, Finish = 0x0F, Region1 = 0x15, Region2 = 0x16, PatchPrimitive = 0x37, ShadeMode = 0x50;
+constexpr uint32_t ViewportScaleZ = 0x44, ViewportCentreZ = 0x47, LightType0 = 0x5F, LightPosition0 = 0x63, LightAmbient0 = 0x8F;
+constexpr uint32_t FrontFace = 0x9B, TextureMode = 0xC2, TextureFormat = 0xC3, Scissor1 = 0xD4, Scissor2 = 0xD5, MinDepth = 0xD6, MaxDepth = 0xD7;
 constexpr uint32_t LightMode = 0x5E;
 constexpr uint32_t LightDirection0 = 0x6F;    /* + 3 per light: x, y, z */
 constexpr uint32_t LightAttenuation0 = 0x7B;  /* + 3 per light: constant, linear, quadratic */
@@ -119,5 +144,20 @@ constexpr uint32_t PixelMaskColour = 0xE8, PixelMaskAlpha = 0xE9, CopyStart = 0x
 constexpr uint32_t CopyDestinationPosition = 0xEC, CopySize = 0xEE;
 constexpr uint32_t SpotExponent0 = 0x87, SpotCutoff0 = 0x8B;   /* + 1 per light */
 }  // namespace ge
+
+inline uint32_t currentContext(SwapCtx &x) { return x.at<uint32_t>(kCurrentGuContext); }
+
+/* a context's display list, written from its write position; the position is stored back by done() */
+struct DisplayList {
+    SwapCtx &x;
+    uint32_t context;
+    uint32_t write;
+    explicit DisplayList(SwapCtx &s) : DisplayList(s, currentContext(s)) {}
+    DisplayList(SwapCtx &s, uint32_t ctx) : x(s), context(ctx), write(s.at<uint32_t>(ctx + kGuListWrite)) {}
+    void put(uint32_t word) { x.at<uint32_t>(write) = word; write += 4; }
+    void command(uint32_t cmd, uint32_t value) { put(cmd << 24 | (value & 0xFFFFFF)); }
+    void floatCommand(uint32_t cmd, uint32_t floatBits) { put(cmd << 24 | floatBits >> 8); }
+    uint32_t done() { x.at<uint32_t>(context + kGuListWrite) = write; return write; }
+};
 
 }  // namespace boot

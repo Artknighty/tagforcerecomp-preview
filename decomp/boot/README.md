@@ -12,6 +12,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | Arithmetic: 64-bit integers, software `double` and float conversions | [softfloat.cpp](softfloat.cpp), [softfloat.h](softfloat.h) | 27 |
 | C library: numbers from text (`strtol` family), the big numbers behind printing and reading doubles | [numtext.cpp](numtext.cpp), [numtext.h](numtext.h) | 27 |
 | Graphics list setters: one piece of drawing state, a draw or a copy as graphics-chip commands | [gu.cpp](gu.cpp), [gu.h](gu.h) | 57 |
+| Graphics library: the functions taking a context, its start-up, chip callbacks, debug screen settings | [gu_context.cpp](gu_context.cpp), [gu.h](gu.h) | 24 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -142,7 +143,7 @@ the value in the low 24 bits (a float is sent as its top 24 bits). These functio
 | `08806378` | `CopyImage` | a block copy in video memory (source, destination, positions, size); nothing is sent when either x plus the width reaches 1024 |
 | `08806300`, `0880631C` | `SetSpriteSize`, `DrawSprite` | four values kept for sprites; a sprite through the context function, then the list handed on |
 | `088064BC`, `088065B8`, `08806E08` | `Viewport`, `Offset`, `PixelMask` | the viewport (half the size as the scale, y flipped, and the centre); the screen offset in 1/16 pixels; the colour and alpha bits not written |
-| `0880661C`, `088066B4`, `08806688` | `Ambient`, `AmbientColor`, `Color` | the material's ambient colour; the scene's ambient light; the current colour (material setting 7) |
+| `0880661C`, `088066B4`, `08806688` | `Ambient`, `AmbientColor`, `Color` | the scene's ambient light; the material's ambient colour; the current colour (material setting 7) |
 | `088067BC`, `088067E4`, `08806850` | `LightMode`, `LightAtt`, `LightSpot` | lighting: one colour or a separate specular one; a light's attenuation; a spot light's exponent, cut-off and direction |
 | `0880695C`, `08806988`, `088069C8`, `088069F0`, `08806A1C` | `TextureFilter`, `TextureFunc`, `TextureEnvColor`, `TextureWrap`, `TextureLevelMode` | texture filtering, how the texture mixes with the colour (kept in the context), its blend colour, wrapping, mipmap mode and bias (held to -128..127) |
 | `08806A74`, `08806AC4`, `08806B1C`, `08806B9C` | `TextureMapMode`, `TextureProjMapMode`, `TextureImage`, `TextureOffset` | texture mapping (kept in the context); one mipmap level's picture (sizes as powers of two) and a flush; the texture offset |
@@ -153,7 +154,7 @@ the value in the low 24 bits (a float is sent as its top 24 bits). These functio
 | `08806EB8`, `08806F14` | `LogicalOp`, `BlendFunc` | the logic operation; blending (with its two fixed colours) |
 | `08806F6C`, `08807034` | `BoneMatrix`, `MorphWeight` | a bone's 4x3 matrix; a morph weight (each after a 0xFF000000 word, as in the game) |
 | `08806460`, `08806474`, `08806484` | `SetColorMaskValue`, `SetParam4C`, `SetParam50` | values kept in the context for later commands |
-| `08806494`, `08806564`, `08806590`, `088065F4`, `0880665C`, `088066F4`, `08806730`, `08806758`, `08806780`, `088068EC`, `08806920`, `08806E48` | `SetParam494`, `DepthRange`, `DepthOffset`, `PatchPrimitive`, `Material`, `ModelColor`, `FrontFace`, `ShadeModel`, `Light`, `LightColor`, `TextureMode`, `Scissor` | wrappers: the same function taking the context, given the current one (those stay generated for now) |
+| `08806494`, `08806564`, `08806590`, `088065F4`, `0880665C`, `088066F4`, `08806730`, `08806758`, `08806780`, `088068EC`, `08806920`, `08806E48` | `SetParam494`, `DepthRange`, `DepthOffset`, `PatchPrimitive`, `Material`, `ModelColor`, `FrontFace`, `ShadeModel`, `Light`, `LightColor`, `TextureMode`, `Scissor` | wrappers: the same function taking the context, given the current one (most are in [gu_context.cpp](gu_context.cpp)) |
 
 Many of these leave a value in `r2` that callers do not use (the new write position, the command word, or a part of one);
 each swap leaves the same value, so the registers match the original exactly.
@@ -162,3 +163,32 @@ Checked: the two long replays (3848 and 4000 frames) reach 10 of them (the start
 front face and the context values), with `TF_DECOMP_VERIFY` clean. A test-only plugin pointed the current context at a scratch one
 and made 40,000 random calls of all 57: a running hash of `r2`, the context block and every list word written was the same with
 the swaps on and skipped (`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` was clean.
+
+## Graphics library: context functions, start-up, callbacks ([gu_context.cpp](gu_context.cpp), [gu.h](gu.h))
+
+The library keeps a state block at `0x088EF5A0` (+12 set when the list is not drawn straight by the chip, +24 the chip's list
+id, +72 the current context pointer) and five contexts of 252 bytes from `0x088EF5EC`.
+
+| Address | Swap | What it does |
+|---|---|---|
+| `08807070` | `CtxSignal` | a signal command (behaviour 1, 2 or 3, a 16-bit value) and an end; 3 also ends the frame |
+| `08807B18`, `08807BC0` | `CtxDepthRange`, `CtxDepthOffset` | the depth range and offset (both kept in the context) as the viewport's z scale and centre and the smaller / larger depth |
+| `08807C6C` | `CtxPatchPrimitive` | what curved surfaces are cut into (points, lines or triangles) |
+| `08807CDC`, `08807D40` | `CtxModelColor`, `CtxMaterial` | the model's glow, ambient, diffuse and specular colours; the material colours named by a mask (1 ambient, 2 diffuse, 4 specular) |
+| `08807DD0`, `08808058` | `CtxFrontFace`, `CtxShadeModel` | which way round faces the camera; flat or smooth shading |
+| `08807DFC` | `CtxLight` | a light's position and kind |
+| `08807E90`, `08807EE4`, `08807F38`, `08807F50` | `CtxLightColor` and the three pieces its jump table enters | one or two of a light's colours (1 ambient, 2 diffuse, 3 both, 4 specular, 6 diffuse and specular) |
+| `08807F94` | `CtxTextureMode` | texture mode and pixel format, then a texture flush |
+| `08807FD8` | `CtxScissor` | the scissor rectangle (kept as corners), sent only while the scissor is on |
+| `08808130` | `InitContexts` | the start: the state block and the five contexts set to their defaults (a 480 x 272 screen) |
+| `0880823C` | `UpdateListEnd` | after a draw: when the chip draws the list as it is written and no object is open, tells it how far the list goes (`sceGeListUpdateStallAddr`) |
+| `08808084`, `08808100` | `SignalHandler`, `FinishHandler` | the chip's callbacks: a signal id kept in a ring of 16, the game's callback called and the event flag set; the finish callback |
+| `088086F0`, `0880874C`, `08808760`, `0880877C` | `DebugOpen`, `DebugToggle`, `DebugSetDisplay`, `DebugSetDraw` | the debug text screen: open it (video memory address; its flush, toggle and two settings functions become the display hooks), show / hide it, its display and drawing settings |
+| `08808790` | `SetVblankHandler` | installs and turns on a vertical-blank handler, or removes it |
+
+Checked: a test-only plugin made 30,000 random calls of all 24 on a scratch context and scratch callback blocks (the game's own
+state, debug settings and display hooks saved and put back): a running hash of `r2`, the context, the list and every other
+place they write was the same with the swaps on and skipped, and `TF_DECOMP_VERIFY` was clean. Not covered by direct calls:
+`UpdateListEnd` telling the chip (it would send the scratch list; it runs on every draw in the replays),
+`SetVblankHandler` installing a handler (only removing one was called), and the signal and finish callbacks calling a game
+callback.

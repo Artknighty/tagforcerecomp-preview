@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: todo 1938, verified 170 (of 2108).
+Totals: todo 1914, verified 194 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -123,37 +123,37 @@ Totals: todo 1938, verified 170 (of 2108).
 | `08806F14` | BlendFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08806F6C` | BoneMatrix | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08807034` | MorphWeight | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
-| `08807070` |  |  | todo |  |  |
+| `08807070` | CtxSignal | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0880712C` |  |  | todo |  |  |
 | `08807170` |  |  | todo |  |  |
 | `08807338` |  |  | todo |  |  |
 | `0880763C` |  |  | todo |  |  |
 | `088077BC` |  |  | todo |  |  |
-| `08807B18` |  |  | todo |  |  |
-| `08807BC0` |  |  | todo |  |  |
-| `08807C6C` |  |  | todo |  |  |
-| `08807CDC` |  |  | todo |  |  |
-| `08807D40` |  |  | todo |  |  |
-| `08807DD0` |  |  | todo |  |  |
-| `08807DFC` |  |  | todo |  |  |
-| `08807E90` |  |  | todo |  |  |
-| `08807EE4` |  |  | todo |  |  |
-| `08807F38` |  |  | todo |  |  |
-| `08807F50` |  |  | todo |  |  |
-| `08807F94` |  |  | todo |  |  |
-| `08807FD8` |  |  | todo |  |  |
-| `08808058` |  |  | todo |  |  |
-| `08808084` |  |  | todo |  |  |
-| `08808100` |  |  | todo |  |  |
-| `08808130` |  |  | todo |  |  |
-| `0880823C` |  |  | todo |  |  |
+| `08807B18` | CtxDepthRange | gu_context.cpp | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08807BC0` | CtxDepthOffset | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807C6C` | CtxPatchPrimitive | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807CDC` | CtxModelColor | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807D40` | CtxMaterial | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807DD0` | CtxFrontFace | gu_context.cpp | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08807DFC` | CtxLight | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807E90` | CtxLightColor | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807EE4` | CtxLightColorDiffuse | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807F38` |  |  | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807F50` |  |  | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807F94` | CtxTextureMode | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807FD8` | CtxScissor | gu_context.cpp | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08808058` | CtxShadeModel | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08808084` | SignalHandler | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08808100` |  |  | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08808130` |  |  | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `0880823C` | UpdateListEnd | gu_context.cpp | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
 | `08808294` |  |  | todo |  |  |
 | `0880847C` |  |  | todo |  |  |
-| `088086F0` |  |  | todo |  |  |
-| `0880874C` |  |  | todo |  |  |
-| `08808760` |  |  | todo |  |  |
-| `0880877C` |  |  | todo |  |  |
-| `08808790` |  |  | todo |  |  |
+| `088086F0` | DebugOpen | gu_context.cpp | verified | 05 gu_context | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880874C` |  |  | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08808760` |  |  | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `0880877C` |  |  | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08808790` | SetVblankHandler | gu_context.cpp | verified | 05 gu_context | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
 | `088087F8` |  |  | todo |  |  |
 | `08808AE0` |  |  | todo |  |  |
 | `08808D2C` |  |  | todo |  |  |
