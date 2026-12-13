@@ -69,6 +69,30 @@ static void swap_DrawBackground(SwapCtx &x) {
 }
 static SwapReg reg_DrawBackground({"libconv_machine.DrawBackground", MODULE, fn::DrawBackground, swap_DrawBackground});
 
+static void swap_DrawMachine(SwapCtx &x) {
+    constexpr uint32_t kMachineTexture = 4098;
+    constexpr int32_t kTileWidth = 64;
+    constexpr int32_t kTileHeight = 160;
+    constexpr int32_t kFirstTileX = 131;
+    constexpr int32_t kTileY = 90;
+    constexpr int32_t kTileCount = 3;
+
+    uint32_t list = x.arg(0);
+    const uint32_t texture = x.callLocal(fn::GetResource, kMachineTexture);
+    if (!texture) { x.ret(list); return; }
+
+    list = ehsys::BindTexture(x, list, texture);
+    list = ehsys::SetColor(x, list, 0xFFFFFFFF);
+    list = ehsys::SetTextureFilter(x, list, 0, 0);
+    list = ehsys::SetSpriteSize(x, list, kTileWidth, kTileHeight, kTileWidth, kTileHeight);
+    for (int32_t i = 0; i < kTileCount; ++i) {
+        const int32_t offset = i * kTileWidth;
+        list = ehsys::DrawSprite(x, list, kFirstTileX + offset, kTileY, 0, offset, 0, 0, 0);
+    }
+    x.ret(list);
+}
+static SwapReg reg_DrawMachine({"libconv_machine.DrawMachine", MODULE, fn::DrawMachine, swap_DrawMachine});
+
 static void swap_DrawFlash(SwapCtx &x) {
     constexpr uint32_t kRenderTargetOffset = 0x174000;
     constexpr uint32_t kRenderTargetSize = 512;
