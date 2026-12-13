@@ -195,3 +195,29 @@
 08808760	verified	05 gu_context	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
 0880877c	verified	05 gu_context	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
 08808790	verified	05 gu_context	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805690	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+088056bc	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+088056e4	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805710	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805754	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+088057c0	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805838	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805854	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088058fc	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805960	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805998	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+088059d4	done	06 gu_state	not reached in replay and not called directly (would pause the real graphics chip); a one-call pass-through
+088059f4	done	06 gu_state	not reached in replay and not called directly (would pause the real graphics chip); a one-call pass-through
+08805a10	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805acc	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805ae8	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805b54	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805bc8	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805c84	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805cd4	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805d28	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805d80	verified	06 gu_state	verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped
+08805ddc	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805e68	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805e8c	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805e98	verified	06 gu_state	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean

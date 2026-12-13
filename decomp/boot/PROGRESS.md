@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: todo 1914, verified 194 (of 2108).
+Totals: done 2, todo 1888, verified 218 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -38,34 +38,34 @@ Totals: todo 1914, verified 194 (of 2108).
 | `0880541C` |  |  | todo |  |  |
 | `088054C8` |  |  | todo |  |  |
 | `088055F4` |  |  | todo |  |  |
-| `08805690` |  |  | todo |  |  |
-| `088056BC` |  |  | todo |  |  |
-| `088056E4` |  |  | todo |  |  |
-| `08805710` |  |  | todo |  |  |
-| `08805754` |  |  | todo |  |  |
-| `088057C0` |  |  | todo |  |  |
-| `08805838` |  |  | todo |  |  |
-| `08805854` |  |  | todo |  |  |
-| `088058FC` |  |  | todo |  |  |
-| `08805960` |  |  | todo |  |  |
-| `08805998` |  |  | todo |  |  |
-| `088059D4` |  |  | todo |  |  |
-| `088059F4` |  |  | todo |  |  |
-| `08805A10` |  |  | todo |  |  |
+| `08805690` | PatchDivide | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `088056BC` | ColorMaterial | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `088056E4` | SpecularPower | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805710` | TextureScale | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805754` | SetDisplayHooks | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `088057C0` | Term | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805838` | SyncAll | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805854` | GetMemory | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088058FC` | CheckList | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805960` | Signal | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805998` | SetCallback | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `088059D4` | Break | gu_state.cpp | done | 06 gu_state | not reached in replay and not called directly (would pause the real graphics chip); a one-call pass-through |
+| `088059F4` | Continue | gu_state.cpp | done | 06 gu_state | not reached in replay and not called directly (would pause the real graphics chip); a one-call pass-through |
+| `08805A10` | SetStateWord16 | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08805A60` |  |  | todo |  |  |
 | `08805AA0` |  |  | todo |  |  |
-| `08805ACC` |  |  | todo |  |  |
-| `08805AE8` |  |  | todo |  |  |
-| `08805B54` |  |  | todo |  |  |
-| `08805BC8` |  |  | todo |  |  |
-| `08805C84` |  |  | todo |  |  |
-| `08805CD4` |  |  | todo |  |  |
-| `08805D28` |  |  | todo |  |  |
-| `08805D80` |  |  | todo |  |  |
-| `08805DDC` |  |  | todo |  |  |
-| `08805E68` |  |  | todo |  |  |
-| `08805E8C` |  |  | todo |  |  |
-| `08805E98` |  |  | todo |  |  |
+| `08805ACC` | SendStallAddress | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805AE8` | Display | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805B54` | DrawBufferAll | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805BC8` | DrawBuffer | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805C84` | DrawBufferList | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805CD4` | DepthBuffer | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805D28` | Enable | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805D80` | Disable | gu_state.cpp | verified | 06 gu_state | verify clean in two long replays; 30000 direct calls: same results with swaps on and skipped |
+| `08805DDC` | SetStatus | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805E68` | GetStatus | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805E8C` | GetAllStatus | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805E98` | SetMatrix | gu_state.cpp | verified | 06 gu_state | not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08805EC4` | BeginObject | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08805FA0` | DrawArray | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08806070` | DrawArrayN | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |

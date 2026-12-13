@@ -13,6 +13,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | C library: numbers from text (`strtol` family), the big numbers behind printing and reading doubles | [numtext.cpp](numtext.cpp), [numtext.h](numtext.h) | 27 |
 | Graphics list setters: one piece of drawing state, a draw or a copy as graphics-chip commands | [gu.cpp](gu.cpp), [gu.h](gu.h) | 57 |
 | Graphics library: the functions taking a context, its start-up, chip callbacks, debug screen settings | [gu_context.cpp](gu_context.cpp), [gu.h](gu.h) | 24 |
+| Graphics library: setters on the current context, buffers, on/off states, callbacks, pause/resume | [gu_state.cpp](gu_state.cpp), [gu.h](gu.h) | 26 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -192,3 +193,30 @@ place they write was the same with the swaps on and skipped, and `TF_DECOMP_VERI
 `UpdateListEnd` telling the chip (it would send the scratch list; it runs on every draw in the replays),
 `SetVblankHandler` installing a handler (only removing one was called), and the signal and finish callbacks calling a game
 callback.
+
+## Graphics library: current-context setters, buffers, states, callbacks ([gu_state.cpp](gu_state.cpp), [gu.h](gu.h))
+
+| Address | Swap | What it does |
+|---|---|---|
+| `08805690`, `088056BC`, `088056E4`, `08805710` | `PatchDivide`, `ColorMaterial`, `SpecularPower`, `TextureScale` | how finely curves are cut; which material colours follow the vertex colour; specular sharpness; texture scale |
+| `08805754` | `SetDisplayHooks` | installs four display hooks (flush, toggle, display settings, drawing settings) and calls the last two with the current settings |
+| `088057C0` | `Term` | stops the library (event flag and chip callback removed) |
+| `08805838`, `08805ACC` | `SyncAll`, `SendStallAddress` | wait until the chip has drawn everything; tell the chip how far the list goes |
+| `08805854`, `088058FC` | `GetMemory`, `CheckList` | reserve space inside the list (a jump over it); how many bytes of the list are written |
+| `08805960`, `08805998` | `Signal`, `SetCallback` | a signal in the current list; the game's signal (1) or finish (4) callback |
+| `088059D4`, `088059F4` | `Break`, `Continue` | pause and resume the chip |
+| `08805A10` | `SetStateWord16` | keeps a value in the state block (+16) |
+| `08805AE8` | `Display` | screen on (shows the display buffer) or off |
+| `08805B54`, `08805BC8`, `08805C84`, `08805CD4` | `DrawBufferAll`, `DrawBuffer`, `DrawBufferList`, `DepthBuffer` | the draw / display / depth buffers |
+| `08805D28`, `08805D80`, `08805DDC`, `08805E68`, `08805E8C` | `Enable`, `Disable`, `SetStatus`, `GetStatus`, `GetAllStatus` | turn a drawing state on or off (kept as bits) and read it back |
+| `08805E98` | `SetMatrix` | a matrix on the current context |
+
+`Enable`, `Disable`, `SetMatrix` and `SetDisplayHooks` load `0x088F0000` into `r2` before calling on; the switch they call
+leaves `r2` alone for states 22 and up (and the matrix call for kinds above 3), so the swaps leave the same.
+
+Checked: a test-only plugin made 30,000 random calls of 24 of them (the current context pointed at a scratch one, the
+chip never told about the scratch list, the game's own state put back after every call): a hash of `r2` and everything
+written, kept per function, was the same with the swaps on and skipped, and `TF_DECOMP_VERIFY` was clean, as it was in
+two long replays. Not covered by direct calls: `Break` and `Continue` (they would pause the real chip; not reached in the
+replays), `Term` stopping the library (only the "not started" answer), and the float setters with varied values (they ran
+with the floats the game had in its registers).

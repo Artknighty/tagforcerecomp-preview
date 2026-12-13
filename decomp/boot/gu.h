@@ -85,6 +85,36 @@ constexpr uint32_t DebugOpen = off(0x088086F0), DebugToggle = off(0x0880874C), D
 constexpr uint32_t SetVblankHandler = off(0x08808790);
 /* hands the list written so far to the graphics chip when drawing straight to it */
 constexpr uint32_t UpdateListEnd = off(0x0880823C);
+/* batch 06: the current-context setters, buffers, status and callbacks (gu_state.cpp) */
+constexpr uint32_t PatchDivide = off(0x08805690);
+constexpr uint32_t ColorMaterial = off(0x088056BC);
+constexpr uint32_t SpecularPower = off(0x088056E4);
+constexpr uint32_t TextureScale = off(0x08805710);
+constexpr uint32_t Term = off(0x088057C0);
+constexpr uint32_t SyncAll = off(0x08805838);
+constexpr uint32_t GetMemory = off(0x08805854);
+constexpr uint32_t CheckList = off(0x088058FC);
+constexpr uint32_t Signal = off(0x08805960);
+constexpr uint32_t SetCallback = off(0x08805998);
+constexpr uint32_t Break = off(0x088059D4);
+constexpr uint32_t Continue = off(0x088059F4);
+constexpr uint32_t SetStateWord16 = off(0x08805A10);
+constexpr uint32_t SendStallAddress = off(0x08805ACC);
+constexpr uint32_t Display = off(0x08805AE8);
+constexpr uint32_t DrawBufferAll = off(0x08805B54);
+constexpr uint32_t DrawBuffer = off(0x08805BC8);
+constexpr uint32_t DrawBufferList = off(0x08805C84);
+constexpr uint32_t DepthBuffer = off(0x08805CD4);
+constexpr uint32_t Enable = off(0x08805D28);
+constexpr uint32_t Disable = off(0x08805D80);
+constexpr uint32_t SetStatus = off(0x08805DDC);
+constexpr uint32_t GetStatus = off(0x08805E68);
+constexpr uint32_t GetAllStatus = off(0x08805E8C);
+constexpr uint32_t SetMatrix = off(0x08805E98);
+constexpr uint32_t DisplayBuffers = off(0x08805160);
+constexpr uint32_t SyncWait = off(0x08804DB0);
+constexpr uint32_t CtxSwitch = off(0x0880712C);
+constexpr uint32_t CtxSetMatrix = off(0x08807338);
 }  // namespace fn
 
 /* the current graphics context (a pointer); its word at +8 is where the next command is written in the display list */
@@ -97,6 +127,14 @@ constexpr uint32_t kCurrentGuContextHigh = 0x088F0000;
 constexpr uint32_t kGuState = 0x088EF5A0, kGuStateDirectOff = 12, kGuStateListId = 24;
 constexpr uint32_t kGuContexts = 0x088EF5EC, kGuContextSize = 252, kGuContextCount = 5;
 constexpr uint32_t kGuPending = 0x088EF570;   /* two words cleared at start */
+/* the game's signal (+0) and finish (+4) callbacks, and (+44) the event flag the signal callback sets */
+constexpr uint32_t kGuCallbacks = 0x088EF570;
+constexpr uint32_t kGuBreakParam = 0x088EF560;   /* filled in by sceGeBreak */
+constexpr uint32_t kGuDisplayHooks = 0x088EFAD8;   /* four functions: flush, toggle, display settings, drawing settings */
+/* in the state block: +0 started, +8 display on, +16 (set by SetStateWord16), +20 video memory base, +32 the chip callback id,
+ * +36 pixel format, +40 display buffer width, +44/+48 draw / display buffer, +52/+56 depth buffer and its width,
+ * +60/+64 screen width and height, +68 the enabled-state bits */
+constexpr uint32_t kGuStateBits = 68;
 /* the debug text screen: its video memory address, its settings, whether it is shown and opened */
 constexpr uint32_t kDebugVram = 0x088F7EF8, kDebugDisplay = 0x088F7EFC, kDebugDrawSize = 0x088F7F00, kDebugDisplaySize = 0x088F7F08;
 constexpr uint32_t kDebugShown = 0x088EFEE8, kDebugOpened = 0x088EFEEC;
@@ -126,6 +164,8 @@ constexpr uint32_t SceneAmbient = 0x5C, SceneAmbientAlpha = 0x5D;
 constexpr uint32_t Signal = 0x0E, End = 0x0C, Finish = 0x0F, Region1 = 0x15, Region2 = 0x16, PatchPrimitive = 0x37, ShadeMode = 0x50;
 constexpr uint32_t ViewportScaleZ = 0x44, ViewportCentreZ = 0x47, LightType0 = 0x5F, LightPosition0 = 0x63, LightAmbient0 = 0x8F;
 constexpr uint32_t FrontFace = 0x9B, TextureMode = 0xC2, TextureFormat = 0xC3, Scissor1 = 0xD4, Scissor2 = 0xD5, MinDepth = 0xD6, MaxDepth = 0xD7;
+constexpr uint32_t Jump = 0x08, PatchDivide = 0x36, TextureScaleU = 0x48, TextureScaleV = 0x49, MaterialUpdate = 0x53, SpecularPower = 0x5B;
+constexpr uint32_t FramebufferPointer = 0x9C, FramebufferWidth = 0x9D, DepthBufferPointer = 0x9E, DepthBufferWidth = 0x9F, FramebufferFormat = 0xD2;
 constexpr uint32_t LightMode = 0x5E;
 constexpr uint32_t LightDirection0 = 0x6F;    /* + 3 per light: x, y, z */
 constexpr uint32_t LightAttenuation0 = 0x7B;  /* + 3 per light: constant, linear, quadratic */
