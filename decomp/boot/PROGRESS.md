@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: todo 1995, verified 113 (of 2108).
+Totals: todo 1938, verified 170 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -66,63 +66,63 @@ Totals: todo 1995, verified 113 (of 2108).
 | `08805E68` |  |  | todo |  |  |
 | `08805E8C` |  |  | todo |  |  |
 | `08805E98` |  |  | todo |  |  |
-| `08805EC4` |  |  | todo |  |  |
-| `08805FA0` |  |  | todo |  |  |
-| `08806070` |  |  | todo |  |  |
-| `08806158` |  |  | todo |  |  |
-| `08806224` |  |  | todo |  |  |
-| `08806300` |  |  | todo |  |  |
-| `0880631C` |  |  | todo |  |  |
-| `08806378` |  |  | todo |  |  |
-| `08806460` |  |  | todo |  |  |
-| `08806474` |  |  | todo |  |  |
-| `08806484` |  |  | todo |  |  |
-| `08806494` |  |  | todo |  |  |
-| `088064BC` |  |  | todo |  |  |
-| `08806564` |  |  | todo |  |  |
-| `08806590` |  |  | todo |  |  |
-| `088065B8` |  |  | todo |  |  |
-| `088065F4` |  |  | todo |  |  |
-| `0880661C` |  |  | todo |  |  |
-| `0880665C` |  |  | todo |  |  |
-| `08806688` |  |  | todo |  |  |
-| `088066B4` |  |  | todo |  |  |
-| `088066F4` |  |  | todo |  |  |
-| `08806730` |  |  | todo |  |  |
-| `08806758` |  |  | todo |  |  |
-| `08806780` |  |  | todo |  |  |
-| `088067BC` |  |  | todo |  |  |
-| `088067E4` |  |  | todo |  |  |
-| `08806850` |  |  | todo |  |  |
-| `088068EC` |  |  | todo |  |  |
-| `08806920` |  |  | todo |  |  |
-| `0880695C` |  |  | todo |  |  |
-| `08806988` |  |  | todo |  |  |
-| `088069C8` |  |  | todo |  |  |
-| `088069F0` |  |  | todo |  |  |
-| `08806A1C` |  |  | todo |  |  |
-| `08806A74` |  |  | todo |  |  |
-| `08806AC4` |  |  | todo |  |  |
-| `08806AFC` |  |  | todo |  |  |
-| `08806B1C` |  |  | todo |  |  |
-| `08806B9C` |  |  | todo |  |  |
-| `08806BE0` |  |  | todo |  |  |
-| `08806C00` |  |  | todo |  |  |
-| `08806C2C` |  |  | todo |  |  |
-| `08806C68` |  |  | todo |  |  |
-| `08806CB8` |  |  | todo |  |  |
-| `08806D3C` |  |  | todo |  |  |
-| `08806D84` |  |  | todo |  |  |
-| `08806DC0` |  |  | todo |  |  |
-| `08806DE4` |  |  | todo |  |  |
-| `08806E08` |  |  | todo |  |  |
-| `08806E48` |  |  | todo |  |  |
-| `08806E84` |  |  | todo |  |  |
-| `08806EB8` |  |  | todo |  |  |
-| `08806EE0` |  |  | todo |  |  |
-| `08806F14` |  |  | todo |  |  |
-| `08806F6C` |  |  | todo |  |  |
-| `08807034` |  |  | todo |  |  |
+| `08805EC4` | BeginObject | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08805FA0` | DrawArray | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806070` | DrawArrayN | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806158` | DrawBezier | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806224` | DrawSpline | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806300` | SetSpriteSize | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880631C` | DrawSprite | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806378` | CopyImage | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806460` | SetColorMaskValue | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806474` | SetParam4C | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806484` | SetParam50 | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806494` | SetParam494 | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `088064BC` | Viewport | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806564` | DepthRange | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806590` | DepthOffset | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088065B8` | Offset | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `088065F4` | PatchPrimitive | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880661C` | Ambient | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880665C` | Material | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806688` | Color | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088066B4` | AmbientColor | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088066F4` | ModelColor | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806730` | FrontFace | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806758` | ShadeModel | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806780` | Light | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088067BC` | LightMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088067E4` | LightAtt | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806850` | LightSpot | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088068EC` | LightColor | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806920` | TextureMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0880695C` | TextureFilter | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806988` | TextureFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088069C8` | TextureEnvColor | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `088069F0` | TextureWrap | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806A1C` | TextureLevelMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806A74` | TextureMapMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806AC4` | TextureProjMapMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806AFC` | TextureSync | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806B1C` | TextureImage | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806B9C` | TextureOffset | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806BE0` | TextureFlush | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806C00` | TextureSlope | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806C2C` | ClutMode | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806C68` | ClutLoad | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806CB8` | Fog | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806D3C` | ColorFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806D84` | AlphaFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806DC0` | DepthFunc | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806DE4` | DepthMask | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806E08` | PixelMask | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806E48` | Scissor | gu.cpp | verified | 04 gu | runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped |
+| `08806E84` | StencilFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806EB8` | LogicalOp | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806EE0` | StencilOp | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806F14` | BlendFunc | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08806F6C` | BoneMatrix | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08807034` | MorphWeight | gu.cpp | verified | 04 gu | not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08807070` |  |  | todo |  |  |
 | `0880712C` |  |  | todo |  |  |
 | `08807170` |  |  | todo |  |  |

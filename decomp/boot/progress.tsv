@@ -114,3 +114,60 @@
 08812c68	verified	03 numtext	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
 08812e14	verified	03 numtext	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
 08812e64	verified	03 numtext	not reached in replay; 30000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805ec4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08805fa0	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806070	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806158	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806224	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806300	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+0880631c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806378	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806460	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806474	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806484	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806494	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+088064bc	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806564	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806590	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088065b8	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+088065f4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+0880661c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+0880665c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806688	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088066b4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088066f4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806730	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806758	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806780	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088067bc	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088067e4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806850	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088068ec	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806920	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+0880695c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806988	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088069c8	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+088069f0	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806a1c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806a74	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806ac4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806afc	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806b1c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806b9c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806be0	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806c00	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806c2c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806c68	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806cb8	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806d3c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806d84	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806dc0	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806de4	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806e08	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806e48	verified	04 gu	runs in both long replays (TF_DECOMP_VERIFY clean); 40000 direct calls: same results with swaps on and skipped
+08806e84	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806eb8	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806ee0	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806f14	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08806f6c	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
+08807034	verified	04 gu	not reached in replay; 40000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean
