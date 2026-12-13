@@ -88,8 +88,8 @@ static_assert(sizeof(ResourceHeader) == 4, "ResourceHeader layout");
 struct Resource16 {
     uint16_t id;
     uint16_t unknown02;
-    uint32_t unknown04;
-    uint32_t unknown08;
+    uint32_t buffer;
+    uint32_t pathFormat;
     uint32_t unknown0C;
 };
 static_assert(sizeof(Resource16) == 16, "Resource16 layout");
@@ -97,10 +97,10 @@ static_assert(sizeof(Resource16) == 16, "Resource16 layout");
 struct Resource20 {
     uint16_t id;
     uint16_t unknown02;
-    uint32_t unknown04;
-    uint32_t unknown08;
-    uint32_t unknown0C;
-    uint32_t unknown10;
+    uint32_t model;
+    uint32_t modelSource;
+    uint32_t modelMetadata;
+    uint32_t modelCompanion;
 };
 static_assert(sizeof(Resource20) == 20, "Resource20 layout");
 
@@ -109,6 +109,12 @@ struct CardPool {
     uint32_t count;
 };
 static_assert(sizeof(CardPool) == 8, "CardPool layout");
+
+struct AnimationEntry {
+    uint16_t resourceId;
+    uint16_t interval;
+};
+static_assert(sizeof(AnimationEntry) == 4, "AnimationEntry layout");
 
 struct PackLoadState {
     uint8_t unknown0000[0xC70];
@@ -146,7 +152,13 @@ constexpr uint32_t kResource16Count = 12;
 constexpr uint32_t kResources20 = 0x08F05768;
 constexpr uint32_t kResource20Count = 2;
 constexpr uint32_t kLanguageLetters = 0x08F050A8;
+constexpr uint32_t kUiVariantLetters = 0x08F05804;
+constexpr uint32_t kModulePath = 0x08F057F0;
 constexpr uint32_t kCardPools = 0x08F05C20;
+constexpr uint32_t kAnimationEntries = 0x08F05F40;
+constexpr uint32_t kCardPictureCacheMemory = 0x08F06C64;
+constexpr uint32_t kCardPictureCacheBytes = 0x6A000;
+constexpr uint32_t kModelMetadataMagic = 0x544D4754;
 
 constexpr uint32_t kPackLoadState = 0x09570000;
 constexpr uint32_t kPackLoadFlags = kPackLoadState + offsetof(PackLoadState, flags);
@@ -160,6 +172,14 @@ inline PackResource &packResource(SwapCtx &x, uint32_t i) {
 }
 inline PackLoadState &packLoadState(SwapCtx &x) { return x.at<PackLoadState>(kPackLoadState); }
 inline ConversionRuntimeState &runtimeState(SwapCtx &x) { return x.at<ConversionRuntimeState>(kConversionRuntimeState); }
+inline AnimationEntry &animationEntry(SwapCtx &x, uint32_t index) {
+    return x.at<AnimationEntry>(here(x, kAnimationEntries) + sizeof(AnimationEntry) * index);
+}
+inline uint32_t loadStep(SwapCtx &x) { return (packLoadState(x).flags >> 1) & 0x7F; }
+inline void setLoadStep(SwapCtx &x, uint32_t step) {
+    uint8_t &flags = packLoadState(x).flags;
+    flags = (uint8_t)((flags & 1) | ((step & 0x7F) << 1));
+}
 inline void touch(Regions &regions, uint32_t address, uint32_t length) { regions.emplace_back(address, length); }
 
 }  // namespace libconv_machine
