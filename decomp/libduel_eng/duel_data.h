@@ -40,6 +40,12 @@ struct FieldCardSlot {
 };
 static_assert(sizeof(FieldCardSlot) == kFieldCardSlotStride, "duel field-card slot layout");
 
+struct DuelUnknown3830Entry {
+    uint16_t value; /* meaning not mapped */
+};
+constexpr uint32_t kDuelUnknown3830EntryStride = 2;
+static_assert(sizeof(DuelUnknown3830Entry) == kDuelUnknown3830EntryStride, "unknown 0x3830 entry layout");
+
 /* Entries are linked by 16-bit indices; 0 is the end of the list. Only kinds 0..5 are considered by FindCardEffectEntry. */
 struct CardEffectEntry {
     uint16_t effectCode;     /* +0x00 */
@@ -75,6 +81,7 @@ constexpr uint32_t kLocalPlayer = 0x09F77884;             /* the player shown at
 constexpr uint32_t kPlayerControlTypes = 0x09F77888;      /* one word per player: 0 human, 1 CPU, 2 and 3 other controllers */
 constexpr uint32_t kPlayerDuelDeckBuffers = 0x09F77894;   /* 0x108-byte duel deck buffers, one per player */
 constexpr uint32_t kPlayerDuelDeckBufferStride = 0x108;
+constexpr uint32_t kDuelUnknown3830 = 0x09F7D51C;          /* halfword array; meaning not mapped */
 constexpr uint32_t kChainRecords = 0x09F781E0;            /* start of the chain data, returned as an address */
 constexpr uint32_t kCardIdList = 0x09F7BC58;              /* 4-byte entries; low 13 bits of the first halfword are a card id */
 constexpr uint32_t kDuelRequestBuffer = 0x09F7E000;       /* command/request data shared with the duel networking path */
@@ -87,6 +94,9 @@ constexpr uint32_t kRecordExtraDeckCount = 0x18, kRecordCount1C = 0x1C;   /* 0x1
 constexpr uint32_t kSlotDefense = 0x06, kSlotFaceUp = 0x08, kSlotLink = 0x0C, kSlotStateFlags = 0x10;
 
 inline uint32_t playerRecord(uint32_t player) { return kDuelPlayerRecords + (player & 1u) * kPlayerRecordStride; }
+inline DuelUnknown3830Entry &duelUnknown3830Entry(SwapCtx &x, uint32_t index) {
+    return x.at<DuelUnknown3830Entry>(kDuelUnknown3830 + index * kDuelUnknown3830EntryStride);
+}
 
 namespace fn {
 constexpr uint32_t CopyBytes = offsetOf(0x09F62E50);
