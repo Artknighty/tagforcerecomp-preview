@@ -16,6 +16,10 @@ void regions_Word(uint32_t address, Regions &out) { out.push_back({address, 4});
 
 /* ---- duel-wide state ---- */
 
+/* FUN_09f622c4(): address of the two player records used by the duel. */
+void swap_GetDuelPlayerRecords(SwapCtx &x) { x.ret(kDuelPlayerRecords); }
+SwapReg reg_GetDuelPlayerRecords({"libduel_eng.GetDuelPlayerRecords", MODULE, offsetOf(0x09F622C4), swap_GetDuelPlayerRecords, true});
+
 /* FUN_09f62600(): whose turn it is (0 or 1). */
 void swap_GetTurnPlayer(SwapCtx &x) { x.ret(x.at<uint32_t>(kDuelTurnPlayer)); }
 SwapReg reg_GetTurnPlayer({"libduel_eng.GetTurnPlayer", MODULE, offsetOf(0x09F62600), swap_GetTurnPlayer, true});
