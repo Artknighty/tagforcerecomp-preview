@@ -4,7 +4,7 @@
 using namespace libconv_machine;
 
 static void swap_ConvInit(SwapCtx &x) {
-    x.callNid(nid::MemSet, kConversionRuntimeState + offsetof(ConversionRuntimeState, unknown5F80), 0, 3300);
+    x.callNid(nid::MemSet, kConversionRuntimeState + offsetof(ConversionRuntimeState, flowState), 0, 3300);
     runtimeState(x).modelHeap = ehsys::InitHeap(x, here(x, 0x08F05F80), 0x600000);
     x.callImport("sceKernelChangeCurrentThreadAttr", 0, 0x4000);
     x.callLocal(fn::InitGraphics);
