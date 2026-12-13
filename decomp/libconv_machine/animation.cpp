@@ -48,10 +48,10 @@ static void swap_PlayAnimationSounds(SwapCtx &x) {
 static SwapReg reg_PlayAnimationSounds({"libconv_machine.PlayAnimationSounds", MODULE, fn::PlayAnimationSounds, swap_PlayAnimationSounds});
 
 static void swap_SetMeter(SwapCtx &x) {
+    const uint32_t value = x.arg(0) & 0xFFFF;
     const uint32_t resource = x.callLocal(fn::GetResource, 4115);
     if (!resource) { x.ret(0); return; }
 
-    const uint32_t value = x.arg(0) & 0xFFFF;
     const uint32_t frame = value == 101 ? 114 : value == 100 ? 101 : (value + 1) & 0xFFFF;
     const uint32_t lastFrame = value == 101 ? 149 : value == 100 ? 102 : value + 2;
     x.ret(x.callNid(nid::SetSpriteFrame, resource, frame, lastFrame));
