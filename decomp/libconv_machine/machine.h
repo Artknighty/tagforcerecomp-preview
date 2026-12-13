@@ -122,6 +122,35 @@ struct ModelResourceState {
 };
 static_assert(offsetof(ModelResourceState, unknown0020) == 0x20, "model state property offset");
 
+struct Vector3 {
+    float x;
+    float y;
+    float z;
+};
+static_assert(sizeof(Vector3) == 12, "Vector3 layout");
+
+struct Card3DState {
+    Vector3 translation;
+    uint32_t unknown000C;
+    int32_t unknown0010;
+};
+static_assert(offsetof(Card3DState, unknown0010) == 0x10, "card 3D state offset");
+
+struct Result3DState {
+    Vector3 translation;
+    uint32_t unknown000C;
+    float unknown0010;
+    float unknown0014;
+};
+static_assert(offsetof(Result3DState, unknown0014) == 0x14, "result 3D state offset");
+
+struct ModelDrawSetup {
+    uint32_t unknown0000;
+    uint32_t unknown0004;
+    uint8_t unknown0008[0x2C];
+};
+static_assert(sizeof(ModelDrawSetup) == 52, "model draw setup layout");
+
 struct PackLoadState {
     uint8_t unknown0000[0xC70];
     uint8_t flags;
@@ -175,11 +204,13 @@ constexpr uint32_t kCardPictureCacheMemory = 0x08F06C64;
 constexpr uint32_t kCardPictureCacheBytes = 0x6A000;
 constexpr uint32_t kModelMetadataMagic = 0x544D4754;
 constexpr uint32_t kLidModelResourceId = 4128;
+constexpr uint32_t kCard3DModelResourceId = 4129;
 constexpr uint32_t kLidClosedMeterValue = 101;
 
 constexpr uint32_t kPackLoadState = 0x09570000;
 constexpr uint32_t kPackLoadFlags = kPackLoadState + offsetof(PackLoadState, flags);
 constexpr uint32_t kConversionRuntimeState = 0x09500000;
+constexpr uint32_t kResult3DState = kConversionRuntimeState + 0x6C48;
 constexpr uint32_t kSoundScene = 336;
 constexpr uint32_t kPackDevice = 3;
 
