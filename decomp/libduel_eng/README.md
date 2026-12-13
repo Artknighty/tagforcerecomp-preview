@@ -46,6 +46,7 @@ The engine's export table hands these small accessors to the manager, drawing an
 
 | C++ name | Original | Purpose |
 |---|---:|---|
+| `GetDuelRequestBuffer` | `FUN_09f622d0` | Returns the address of the duel request buffer used by the networking path. |
 | `GetDuelPlayerRecords` | `FUN_09f622c4` | Returns the base address of the two duel player records. |
 | `GetTurnPlayer` / `GetPhase` / `GetTurnNumber` | `FUN_09f62600` / `FUN_09f6260c` / `FUN_09f62644` | Whose turn, the phase number, the turn counter (from 0). |
 | `IsMainPhase` | `FUN_09f62618` | True in phase 2 or 4 (Main 1 / Main 2). |
