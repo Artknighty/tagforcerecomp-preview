@@ -222,6 +222,7 @@ constexpr uint32_t PasswordStep = 0x516C75F9;   /* libpassword: one frame of it;
 constexpr uint32_t PasswordDraw = 0x69B41C27;   /* libpassword: the screen's draw callback */
 constexpr uint32_t SelectCardStart = 0xBF2B46D7;   /* libselect_card: (0, 0, 0, 0) opens the card picker (the Labo's "Rental") */
 constexpr uint32_t SelectCardStep = 0x5B395307;   /* libselect_card: one frame of it; non-zero when it closes */
+constexpr uint32_t UnknownCae5e2ed = 0xCAE5E2ED;   /* called with each selected card id and 0; purpose unknown */
 constexpr uint32_t ConvMachineStart = 0x0BB25540;   /* libconv_machine: opens the Card Convert Machine */
 constexpr uint32_t ConvMachineStep = 0xCD9BCE9B;   /* libconv_machine: one frame of it; non-zero when it closes */
 constexpr uint32_t CardAlbumStart = 0xEE554159;   /* libcardalbum: (0, 0) opens the Card Album */
