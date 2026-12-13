@@ -1,7 +1,14 @@
 # BOOT (ehsys, the engine library)
 
-`BOOT` is the game's resident module: the engine every other Module calls (`libehsys_*`, the `NID`s in [ehsys.h](../common/ehsys.h)). It has 2291 functions;
-only the ones below are decompiled so far. Method and rules: [docs/DECOMP.md](../../docs/DECOMP.md).
+`BOOT` is the game's resident module: the engine every other Module calls (`libehsys_*`, the `NID`s in [ehsys.h](../common/ehsys.h)). The translator
+makes 2,108 functions of it (`BOOT_f_<address>` in the generated code; counting secondary entries, 2291 hook points). The work goes area by area, one
+pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its status (rebuild it with `python tools/decomp/boot_progress.py
+<install>/gen/BOOT.c`; per-function notes go in [progress.tsv](progress.tsv)). Method and rules: [docs/DECOMP.md](../../docs/DECOMP.md).
+
+| Area | Files | Functions |
+|---|---|---|
+| Window drawing, layout and input | [window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window_layout.cpp](window_layout.cpp), [window_update.cpp](window_update.cpp) | 26 |
+| C library: memory, byte texts, 16-bit texts, random numbers, search | [clib.cpp](clib.cpp), [clib.h](clib.h) | 33 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -34,3 +41,30 @@ whose sheet has the pieces (the options / card list screens, which include Free 
 
 The window drawing, layout and input paths of BOOT are all decompiled. The text and GU wrappers in [ehsys.h](../common/ehsys.h) are named but still generated code.
 Debt: `boot::WindowBlock` and `libtitle::Window` describe the same memory; the title code should move to the former.
+
+## C library ([clib.cpp](clib.cpp), [clib.h](clib.h))
+
+The game was linked with a C library (newlib) for its memory blocks and texts, plus its own helpers for the 16-bit texts that card names
+and messages use. These are leaf functions called from everywhere, many times per frame; the swaps work on guest memory directly.
+
+| Address | Swap | What it does |
+|---|---|---|
+| `0880A5B4`, `0880CDFC` | `Abs`, `IsSpace` | `abs`; `isspace` through the library's character-class table (`kCharClasses`) |
+| `0880A694` | `BinarySearch` | `bsearch` with a game compare function |
+| `0880CDD4` | `CurrentLibraryState` | the C library state of the running thread (`k0`'s block), else the shared one (`kDefaultLibraryState`) |
+| `0880DB70`, `0880DA9C`, `0880DB10` | `ReadMultiByteChar`, `...WithState`, `...Restartable` | `mbtowc` / `mbrtowc`: one-byte characters only |
+| `0880DBB0`, `0880DC98` | `FindByte`, `CompareMemory` | `memchr`, `memcmp` |
+| `0880DD1C`, `0880DE40`, `0880E140` | `CopyMemory`, `MoveMemory`, `FillMemory` | `memcpy` (in 16-byte, then 4-byte chunks when aligned, which decides overlapping copies), `memmove`, `memset` |
+| `0880FF70`, `0880FFA8` | `SeedRandom`, `Random` | `srand` / `rand`: a 64-bit generator in the library state (+168) |
+| `08810FD0`, `08811218`, `08811258`, `0881133C` | `CompareTextIgnoringCase`, `CompareText`, `CompareTextResult`, `CompareTextUpTo` | `strcasecmp`, `strcmp` (and its last step, a separate piece of code), `strncmp` |
+| `0881106C`, `0881128C`, `08811458`, `08811324` | `AppendText`, `CopyText`, `CopyTextUpTo`, `TextLength` | `strcat`, `strcpy`, `strncpy`, `strlen` |
+| `08811118`, `088115E0`, `08811648` | `FindChar`, `FindLastChar`, `FindText` | `strchr`, `strrchr`, `strstr` |
+| `088409AC` .. `08840B3C` | `CompareWideText`, `WideTextLength`, `WideCharIndex`, `CopyWideText(UpTo)`, `AppendWideText(UpTo)`, `ReverseWideText` | the same for 16-bit texts; `WideCharIndex` answers a position (-1 when absent), `ReverseWideText` its length |
+
+Quirks kept: `memmove` answers the END of the destination when it copied backwards (overlap with the destination after the source);
+`strcasecmp` compares bytes as signed while looping and unsigned in its answer; `strrchr` tests the whole register for "character 0".
+
+Checked: the replay `sessao_20261213_124536` (title to Free Duel, 3,800 frames) gives 15 identical captures with these swaps on and skipped
+(`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` finds no difference; 20 of the 33 run there. All 33 were also called directly (460 calls with
+edge cases: unaligned and overlapping blocks, empty texts, bytes above 0x7F, counts 0..100) from a test-only plugin under
+`TF_DECOMP_VERIFY`, with no difference. `BinarySearch` calls back into the game, so verify does not run it twice; the replay covers it.
