@@ -14,6 +14,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | Graphics list setters: one piece of drawing state, a draw or a copy as graphics-chip commands | [gu.cpp](gu.cpp), [gu.h](gu.h) | 57 |
 | Graphics library: the functions taking a context, its start-up, chip callbacks, debug screen settings | [gu_context.cpp](gu_context.cpp), [gu.h](gu.h) | 24 |
 | Graphics library: setters on the current context, buffers, on/off states, callbacks, pause/resume | [gu_state.cpp](gu_state.cpp), [gu.h](gu.h) | 26 |
+| Graphics library: frame steps: buffers and their swap, sending and calling lists, ending objects, waiting for a signal | [gu_frame.cpp](gu_frame.cpp), [gu.h](gu.h) | 9 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -220,3 +221,23 @@ written, kept per function, was the same with the swaps on and skipped, and `TF_
 two long replays. Not covered by direct calls: `Break` and `Continue` (they would pause the real chip; not reached in the
 replays), `Term` stopping the library (only the "not started" answer), and the float setters with varied values (they ran
 with the floats the game had in its registers).
+
+## Graphics library: frame steps ([gu_frame.cpp](gu_frame.cpp), [gu.h](gu.h))
+
+| Address | Swap | What it does |
+|---|---|---|
+| `08804F54` | `WaitSignal` | waits until the chip has passed a signal id (looks in the ring of the last 16, else waits on the event flag) |
+| `08805008` | `CallList` | calls another list: a call command, or in call mode 1 (state +16, set by `SetStateWord16`) a "call" signal and an end |
+| `088050BC` | `SendList` | hands a list to the chip, at the end or the head of its queue; keeps the chip's id for it (state +28) |
+| `08805160` | `DisplayBuffers` | the display settings (format, size, display buffer, width), the display mode, and the buffer shown while the screen is on |
+| `0880523C` | `SwapBuffers` | the frame's end: draw and display buffers trade places; the display hooks are called around it |
+| `08805304` | `DrawBufferSet` | the draw buffer (commands, every context, the kept settings); a depth buffer is placed after it if none is set |
+| `0880541C` | `SetAllStatus` | all 22 drawing states at once from a set of bits |
+| `088054C8` | `SetDither` | the 4 x 4 dither pattern |
+| `088055F4` | `EndObject` | closes the innermost object (its placeholder becomes a jump to here) |
+
+Checked: a test-only plugin made 30,000 random calls of all but `SendList`: the hash of `r2` and everything written, per
+function too, was the same with the swaps on and skipped and under `TF_DECOMP_VERIFY` (`WaitSignal` only with the id already
+in the ring, so it never waited on the real flag). `SendList` would hand a real list to the chip, so it was checked in the
+replay: all 15 screenshots of a full session were identical with the swaps on and skipped. Under `TF_DECOMP_VERIFY` its only
+difference is the chip's list id one higher, because the original and the swap each send the list.

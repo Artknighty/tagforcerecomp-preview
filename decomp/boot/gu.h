@@ -115,6 +115,15 @@ constexpr uint32_t DisplayBuffers = off(0x08805160);
 constexpr uint32_t SyncWait = off(0x08804DB0);
 constexpr uint32_t CtxSwitch = off(0x0880712C);
 constexpr uint32_t CtxSetMatrix = off(0x08807338);
+/* batch 07: frame steps, buffers, sending lists (gu_frame.cpp) */
+constexpr uint32_t WaitSignal = off(0x08804F54);
+constexpr uint32_t CallList = off(0x08805008);
+constexpr uint32_t SendList = off(0x088050BC);
+constexpr uint32_t SwapBuffers = off(0x0880523C);
+constexpr uint32_t DrawBufferSet = off(0x08805304);
+constexpr uint32_t SetAllStatus = off(0x0880541C);
+constexpr uint32_t SetDither = off(0x088054C8);
+constexpr uint32_t EndObject = off(0x088055F4);
 }  // namespace fn
 
 /* the current graphics context (a pointer); its word at +8 is where the next command is written in the display list */
@@ -166,6 +175,7 @@ constexpr uint32_t ViewportScaleZ = 0x44, ViewportCentreZ = 0x47, LightType0 = 0
 constexpr uint32_t FrontFace = 0x9B, TextureMode = 0xC2, TextureFormat = 0xC3, Scissor1 = 0xD4, Scissor2 = 0xD5, MinDepth = 0xD6, MaxDepth = 0xD7;
 constexpr uint32_t Jump = 0x08, PatchDivide = 0x36, TextureScaleU = 0x48, TextureScaleV = 0x49, MaterialUpdate = 0x53, SpecularPower = 0x5B;
 constexpr uint32_t FramebufferPointer = 0x9C, FramebufferWidth = 0x9D, DepthBufferPointer = 0x9E, DepthBufferWidth = 0x9F, FramebufferFormat = 0xD2;
+constexpr uint32_t Call = 0x0A, SignalCall = 0x11, Dither0 = 0xE2;
 constexpr uint32_t LightMode = 0x5E;
 constexpr uint32_t LightDirection0 = 0x6F;    /* + 3 per light: x, y, z */
 constexpr uint32_t LightAttenuation0 = 0x7B;  /* + 3 per light: constant, linear, quadratic */
