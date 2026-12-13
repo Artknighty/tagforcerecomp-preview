@@ -254,6 +254,7 @@ constexpr uint32_t ConfigureModelResource = 0xD0E95BD8;   /* (guess) (model, met
 constexpr uint32_t AttachModelResource = 0xCB9CCF0B;   /* (guess) (model, companion) attaches another model resource */
 constexpr uint32_t SetResourceFrame = 0xCE8B1945;   /* (guess) (resource, frame) changes a sprite resource's frame */
 constexpr uint32_t GetAnimationLength = 0x28633E5D;   /* (guess) (resource) returns the animation length used by libconv_machine */
+constexpr uint32_t GetModelProperty = 0x1C99A7A5;   /* (guess) (model) returns a signed value used by the conversion-machine model state */
 constexpr uint32_t CardIsInGame = 0xD53E9DC3;   /* (card id) non-zero when the card exists in this release */
 constexpr uint32_t CardPictureVariant = 0xFC6BA16C;   /* (guess) (card id) a value of the card's save record that picks the picture variant */
 constexpr uint32_t SetCardUnlocked = 0xACE47DFD;   /* (guess) (card id) sets bit 0 of the card's save record (what the Password Machine does for a found card) */

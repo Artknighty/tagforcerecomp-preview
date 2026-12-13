@@ -116,6 +116,12 @@ struct AnimationEntry {
 };
 static_assert(sizeof(AnimationEntry) == 4, "AnimationEntry layout");
 
+struct ModelResourceState {
+    uint8_t unknown0000[0x20];
+    float unknown0020;
+};
+static_assert(offsetof(ModelResourceState, unknown0020) == 0x20, "model state property offset");
+
 struct PackLoadState {
     uint8_t unknown0000[0xC70];
     uint8_t flags;
@@ -159,6 +165,8 @@ constexpr uint32_t kAnimationEntries = 0x08F05F40;
 constexpr uint32_t kCardPictureCacheMemory = 0x08F06C64;
 constexpr uint32_t kCardPictureCacheBytes = 0x6A000;
 constexpr uint32_t kModelMetadataMagic = 0x544D4754;
+constexpr uint32_t kLidModelResourceId = 4128;
+constexpr uint32_t kLidClosedMeterValue = 101;
 
 constexpr uint32_t kPackLoadState = 0x09570000;
 constexpr uint32_t kPackLoadFlags = kPackLoadState + offsetof(PackLoadState, flags);
