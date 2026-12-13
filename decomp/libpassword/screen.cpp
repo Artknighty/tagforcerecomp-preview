@@ -12,11 +12,11 @@ static SwapReg reg_ModuleStart({"libpassword.ModuleStart", MODULE, fn::ModuleSta
 
 /* FUN_08efcd6c: marks "no file read running" and sorts the resource table by id (FindResource searches it by halves). */
 static void swap_ResetResources(SwapCtx &x) {
-    x.callNid(nid::MemSet, kLoad, 0, 1);
+    x.callNid(nid::MemSet, here(x, kLoad), 0, 1);
     load(x) |= kLoadIdle;
-    x.ret(x.callNid(nid::Sort, kResources, kResourceCount, sizeof(Resource), x.addr(fn::CompareResources)));
+    x.ret(x.callNid(nid::Sort, here(x, kResources), kResourceCount, sizeof(Resource), x.addr(fn::CompareResources)));
 }
-static void regions_ResetResources(SwapCtx &, Regions &r) { touch(r, kLoad, 1); touch(r, kResources, sizeof(Resource) * kResourceCount); }
+static void regions_ResetResources(SwapCtx &x, Regions &r) { touch(r, here(x, kLoad), 1); touch(r, here(x, kResources), sizeof(Resource) * kResourceCount); }
 static SwapReg reg_ResetResources({"libpassword.ResetResources", MODULE, fn::ResetResources, swap_ResetResources, false, regions_ResetResources});
 
 /* FUN_08efd1d0(a, b): sort order of two resource rows: by their 16-bit id */
@@ -41,14 +41,14 @@ static SwapReg reg_FindResource({"libpassword.FindResource", MODULE, fn::FindRes
 /* FUN_08efcf4c: the pack, once its read was started; the first call while no read is running starts reading labo/password.ehp into
  * a block of the screen's heap (OnPackLoaded registers it when the read ends). Returns 0 until then. */
 static void swap_RequestPack(SwapCtx &x) {
-    const uint32_t pack = x.at<uint32_t>(kPack);
+    const uint32_t pack = x.at<uint32_t>(here(x, kPack));
     if (pack) { x.ret(pack); return; }
     if (!(load(x) & kLoadIdle)) { x.ret(0); return; }
     load(x) &= ~kLoadIdle;
-    const uint32_t size = ehsys::FileSize(x, kPackDevice, kPackFile);
+    const uint32_t size = ehsys::FileSize(x, kPackDevice, here(x, kPackFile));
     const uint32_t buffer = ehsys::Alloc(x, state(x).heap, size);
-    x.at<uint32_t>(kPack) = buffer;
-    ehsys::ReadFileAsync(x, kPackDevice, kPackFile, buffer, size, x.addr(fn::OnPackLoaded), buffer);
+    x.at<uint32_t>(here(x, kPack)) = buffer;
+    ehsys::ReadFileAsync(x, kPackDevice, here(x, kPackFile), buffer, size, x.addr(fn::OnPackLoaded), buffer);
     x.ret(0);
 }
 static SwapReg reg_RequestPack({"libpassword.RequestPack", MODULE, fn::RequestPack, swap_RequestPack});
@@ -71,13 +71,13 @@ static SwapReg reg_OnPackLoaded({"libpassword.OnPackLoaded", MODULE, fn::OnPackL
  * goes into the file name. The eight digit tubes share one file; each gets its own copy in the heap so they animate apart. */
 static void swap_GetResource(SwapCtx &x) {
     const uint32_t id = x.arg(0);
-    const int32_t row = (int32_t)x.callLocal(fn::FindResource, id, kResources, kResourceCount);
+    const int32_t row = (int32_t)x.callLocal(fn::FindResource, id, here(x, kResources), kResourceCount);
     if (row < 0) { x.ret(0); return; }
     Resource &r = resource(x, row);
     if (r.data) { x.ret(r.data); return; }
     const uint32_t pack = x.callLocal(fn::RequestPack);
     if (!pack) { x.ret(0); return; }
-    const int8_t letter = x.at<int8_t>(kLanguageLetters + ehsys::GetLanguage(x));
+    const int8_t letter = x.at<int8_t>(here(x, kLanguageLetters) + ehsys::GetLanguage(x));
     GuestStack name(x, 256);
     x.callNid(nid::FormatString, name.addr(), r.name, (uint32_t)(int32_t)letter);
     r.data = ehsys::FindTexture(x, pack, name.addr(), 0);
@@ -100,7 +100,7 @@ static void swap_LoadStep(SwapCtx &x) {
     PasswordState &s = state(x);
     switch (loadStep(x)) {
     case 0:
-        s.cardPictures = x.callNid(nid::OpenCardPictureCache, kPictureCacheMemory, kPictureCacheBytes, 0);
+        s.cardPictures = x.callNid(nid::OpenCardPictureCache, here(x, kPictureCacheMemory), kPictureCacheBytes, 0);
         x.callLocal(fn::RequestPack);
         x.ret(0);
         return;
@@ -136,8 +136,8 @@ static SwapReg reg_LoadStep({"libpassword.LoadStep", MODULE, fn::LoadStep, swap_
 /* FUN_08efca08 (export PasswordStart): clears the state, makes the heap, starts the sound scene and sets the text options of the
  * language (Japanese uses the other text style flags). Leaves the last call's result in the result register like the original. */
 static void swap_Start(SwapCtx &x) {
-    x.callNid(nid::MemSet, kState, 0, sizeof(PasswordState));
-    state(x).heap = ehsys::InitHeap(x, kHeapMemory, kHeapBytes);
+    x.callNid(nid::MemSet, here(x, kState), 0, sizeof(PasswordState));
+    state(x).heap = ehsys::InitHeap(x, here(x, kHeapMemory), kHeapBytes);
     x.callImport("sceKernelChangeCurrentThreadAttr", 0, kThreadAttribute);
     x.callLocal(fn::ResetResources);
     x.callNidKeepRegs(nid::ReleaseSoundGroup);

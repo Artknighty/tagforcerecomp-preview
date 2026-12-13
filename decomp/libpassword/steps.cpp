@@ -21,7 +21,7 @@ static uint32_t setMessage(SwapCtx &x, uint32_t buffer, uint32_t source) {
 /* Starts typing a message in the main window (step 1 of the scene). */
 static void startMessage(SwapCtx &x, uint32_t source) {
     PasswordState &s = state(x);
-    s.textLength = (uint16_t)setMessage(x, kTextAddr, source);
+    s.textLength = (uint16_t)setMessage(x, here(x, kTextAddr), source);
     s.textShown = 0;
     s.timer = 0;
     s.step = 1;
@@ -42,7 +42,7 @@ static void restart(SwapCtx &x, bool resetKeypad) {
     s.step = 0;
     s.scene = kSceneIntro;
     x.callLocal(resetKeypad ? fn::ResetKeypad : fn::RefreshDigits);
-    x.callNid(nid::MemSet, kTextAddr, 0, kTextBytes);
+    x.callNid(nid::MemSet, here(x, kTextAddr), 0, kTextBytes);
 }
 
 /* ---------------------------------------------------------------- welcome */
@@ -159,7 +159,7 @@ static void swap_Input(SwapCtx &x) {
     const uint32_t pad = ehsys::GetInput(x);
     const uint32_t key = keyUnderCursor(x);
     GuestStack before(x, 16);
-    x.callNid(nid::MemCopy, before.addr(), kCursorAddr, 2);
+    x.callNid(nid::MemCopy, before.addr(), here(x, kCursorAddr), 2);
     if (cursorAnimation(x) == 1 && x.callLocal(fn::IsKeyAnimationDone)) {
         setCursorAnimation(x, 0);
         x.callLocal(fn::SetKeyAnimation, key, 0);
@@ -270,8 +270,8 @@ static void swap_Found(SwapCtx &x) {
         s.step = 2;
         GuestStack name(x, 2048);
         x.callNid(nid::StripTextTags, name.addr(), ehsys::CardName(x, s.cardId));
-        ehsys::Format(x, kNameFullAddr, text(x, kTextCardNameFormat), name.addr());
-        x.callNid(nid::MemSet, kNameShownAddr, 0, kNameShownBytes);
+        ehsys::Format(x, here(x, kNameFullAddr), text(x, kTextCardNameFormat), name.addr());
+        x.callNid(nid::MemSet, here(x, kNameShownAddr), 0, kNameShownBytes);
         s.namePosition = 0;
         ehsys::PlaySound(x, kSoundCardName);
         s.timer = 0;
@@ -288,7 +288,7 @@ static void swap_Found(SwapCtx &x) {
             s.nameShown[i] = c;
             s.namePosition = i + 1;
             if (c == '$') {   /* a text tag: its three code units come along at once */
-                x.callNid(nid::MemCopy, kNameShownAddr + 2 * (i + 1), kNameFullAddr + 2 * (i + 1), 6);
+                x.callNid(nid::MemCopy, here(x, kNameShownAddr) + 2 * (i + 1), here(x, kNameFullAddr) + 2 * (i + 1), 6);
                 s.namePosition += 3;
             }
         }
@@ -310,7 +310,7 @@ static void swap_Found(SwapCtx &x) {
         break;
     case 5:
         if (!waited(x, 120)) break;
-        s.textLength = (uint16_t)setMessage(x, kText2Addr, text(x, kTextAddedToTrunk));
+        s.textLength = (uint16_t)setMessage(x, here(x, kText2Addr), text(x, kTextAddedToTrunk));
         s.text2Shown = 0;
         s.step = 6;
         s.timer = 0;
@@ -359,7 +359,7 @@ static void swap_NotFound(SwapCtx &x) {
     case 1:
         if (!typeOn(x, s.textShown)) break;
         s.step = 2;
-        s.textLength = (uint16_t)setMessage(x, kText2Addr, text(x, kTextNotFoundHelp));
+        s.textLength = (uint16_t)setMessage(x, here(x, kText2Addr), text(x, kTextNotFoundHelp));
         s.text2Shown = 0;
         ehsys::PlaySound(x, kSoundNotFound);
         s.timer = 0;
