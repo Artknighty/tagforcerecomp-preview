@@ -135,6 +135,26 @@ struct ConversionOutput {
 };
 static_assert(sizeof(ConversionOutput) == 24, "conversion output layout");
 
+struct CameraVector {
+    float x;
+    float y;
+    float z;
+    float w;
+};
+static_assert(sizeof(CameraVector) == 16, "CameraVector layout");
+
+struct CameraPreset {
+    float translation[3];
+    float fieldOfViewDegrees;
+    float nearClipDistance;
+    float farClipDistance;
+    uint8_t unknown0018[8];
+    CameraVector eyePosition;
+};
+static_assert(offsetof(CameraPreset, fieldOfViewDegrees) == 0x0C, "camera field of view offset");
+static_assert(offsetof(CameraPreset, eyePosition) == 0x20, "camera eye position offset");
+static_assert(sizeof(CameraPreset) == 48, "CameraPreset layout");
+
 struct ModelResourceState {
     uint8_t unknown0000[0x20];
     float unknown0020;
@@ -246,6 +266,9 @@ constexpr uint32_t kResources16 = 0x08F056C8;
 constexpr uint32_t kResource16Count = 12;
 constexpr uint32_t kResources20 = 0x08F05768;
 constexpr uint32_t kResource20Count = 2;
+constexpr uint32_t kCameraPresetTable = 0x08F05890;
+constexpr uint32_t kLookAtTarget = 0x08F05950;
+constexpr uint32_t kLookAtUp = 0x08F05960;
 constexpr uint32_t kLanguageLetters = 0x08F050A8;
 constexpr uint32_t kUiVariantLetters = 0x08F05804;
 constexpr uint32_t kModulePath = 0x08F057F0;
