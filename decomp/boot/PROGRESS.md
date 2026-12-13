@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: done 2, todo 1879, verified 227 (of 2108).
+Totals: done 3, todo 1854, verified 251 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `088047B8` |  |  | todo |  |  |
 | `0880485C` |  |  | todo |  |  |
 | `088048E0` |  |  | todo |  |  |
-| `088048F0` |  |  | todo |  |  |
+| `088048F0` | IsTerminal | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `088048F8` |  |  | todo |  |  |
 | `0880495C` |  |  | todo |  |  |
 | `08804998` |  |  | todo |  |  |
@@ -163,7 +163,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08809A80` |  |  | todo |  |  |
 | `08809B54` |  |  | todo |  |  |
 | `08809B88` |  |  | todo |  |  |
-| `08809BAC` |  |  | todo |  |  |
+| `08809BAC` | MathErrorHandler | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08809BB4` |  |  | todo |  |  |
 | `08809E50` |  |  | todo |  |  |
 | `08809E70` |  |  | todo |  |  |
@@ -260,7 +260,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08810BA8` |  |  | todo |  |  |
 | `08810C2C` |  |  | todo |  |  |
 | `08810C94` |  |  | todo |  |  |
-| `08810D14` |  |  | todo |  |  |
+| `08810D14` | ScanReadEnd | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08810D1C` |  |  | todo |  |  |
 | `08810D9C` |  |  | todo |  |  |
 | `08810E24` |  |  | todo |  |  |
@@ -337,8 +337,8 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08818D74` | NegateDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
 | `08818DB8` | MakeDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
 | `08818DEC` | DoubleToFloat | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
-| `08818E64` |  |  | todo |  |  |
-| `08818E6C` |  |  | todo |  |  |
+| `08818E64` |  |  | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
+| `08818E6C` |  |  | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `08818E74` |  |  | todo |  |  |
 | `08818EE0` |  |  | todo |  |  |
 | `08818F54` |  |  | todo |  |  |
@@ -356,7 +356,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08819AE0` |  |  | todo |  |  |
 | `08819B1C` |  |  | todo |  |  |
 | `08819B58` |  |  | todo |  |  |
-| `08819C10` |  |  | todo |  |  |
+| `08819C10` | FloatAbs | small.cpp | done | 08 small | not reached in replay; called directly (same results on and skipped) but the test cannot set or read float registers |
 | `08819C18` |  |  | todo |  |  |
 | `08819C28` |  |  | todo |  |  |
 | `08819C9C` |  |  | todo |  |  |
@@ -645,7 +645,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0882308C` |  |  | todo |  |  |
 | `088230D4` |  |  | todo |  |  |
 | `08823148` |  |  | todo |  |  |
-| `088231B4` |  |  | todo |  |  |
+| `088231B4` | ScriptCommandNothing | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `088231BC` |  |  | todo |  |  |
 | `08823298` |  |  | todo |  |  |
 | `08823430` |  |  | todo |  |  |
@@ -753,7 +753,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0882A948` |  |  | todo |  |  |
 | `0882AA68` |  |  | todo |  |  |
 | `0882AA78` |  |  | todo |  |  |
-| `0882AA90` |  |  | todo |  |  |
+| `0882AA90` | FileStubStart | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `0882AA98` |  |  | todo |  |  |
 | `0882AB10` |  |  | todo |  |  |
 | `0882ABD4` |  |  | todo |  |  |
@@ -789,7 +789,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0882C1D4` |  |  | todo |  |  |
 | `0882C5D0` |  |  | todo |  |  |
 | `0882C6B0` |  |  | todo |  |  |
-| `0882C758` |  |  | todo |  |  |
+| `0882C758` | ModelAnimationIndex | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0882C760` |  |  | todo |  |  |
 | `0882C7BC` |  |  | todo |  |  |
 | `0882C7C8` |  |  | todo |  |  |
@@ -797,8 +797,8 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0882CC28` |  |  | todo |  |  |
 | `0882CC44` |  |  | todo |  |  |
 | `0882CC5C` |  |  | todo |  |  |
-| `0882CC94` |  |  | todo |  |  |
-| `0882CC9C` |  |  | todo |  |  |
+| `0882CC94` | ModelSetMask | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
+| `0882CC9C` | ModelGetMask | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0882CCA4` |  |  | todo |  |  |
 | `0882CD88` |  |  | todo |  |  |
 | `0882CDDC` |  |  | todo |  |  |
@@ -846,8 +846,8 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0882F80C` |  |  | todo |  |  |
 | `0882F814` |  |  | todo |  |  |
 | `0882F8B4` |  |  | todo |  |  |
-| `0882F914` |  |  | todo |  |  |
-| `0882F91C` |  |  | todo |  |  |
+| `0882F914` | ScriptGetWord28 | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0882F91C` | ScriptAttach | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `0882F924` |  |  | todo |  |  |
 | `0882F940` |  |  | todo |  |  |
 | `0882FAC0` |  |  | todo |  |  |
@@ -868,7 +868,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0883043C` |  |  | todo |  |  |
 | `08830718` |  |  | todo |  |  |
 | `08830780` |  |  | todo |  |  |
-| `088309D0` |  |  | todo |  |  |
+| `088309D0` |  |  | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `088309D8` |  |  | todo |  |  |
 | `08830C48` |  |  | todo |  |  |
 | `08831120` |  |  | todo |  |  |
@@ -1144,7 +1144,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0883D68C` |  |  | todo |  |  |
 | `0883D698` |  |  | todo |  |  |
 | `0883D6A4` |  |  | todo |  |  |
-| `0883D70C` |  |  | todo |  |  |
+| `0883D70C` | SystemSaveSize | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `0883D714` |  |  | todo |  |  |
 | `0883D748` |  |  | todo |  |  |
 | `0883D768` |  |  | todo |  |  |
@@ -1260,9 +1260,9 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `088402C8` |  |  | todo |  |  |
 | `088402FC` |  |  | todo |  |  |
 | `0884035C` |  |  | todo |  |  |
-| `08840374` |  |  | todo |  |  |
-| `0884037C` |  |  | todo |  |  |
-| `08840384` |  |  | todo |  |  |
+| `08840374` |  |  | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `0884037C` |  |  | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
+| `08840384` | RegionCode | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `0884038C` | ConfirmCancelMask | window_update.cpp | verified | window path | captures matched with swaps on/off (earlier work) |
 | `088403FC` |  |  | todo |  |  |
 | `08840420` |  |  | todo |  |  |
@@ -1294,7 +1294,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08841560` |  |  | todo |  |  |
 | `088415D8` |  |  | todo |  |  |
 | `08841664` |  |  | todo |  |  |
-| `088416A8` |  |  | todo |  |  |
+| `088416A8` | TextAnswerZero | small.cpp | verified | 08 small | not reached in replay; 10000 direct calls: same results with swaps on and skipped, TF_DECOMP_VERIFY clean |
 | `088416B0` |  |  | todo |  |  |
 | `0884170C` |  |  | todo |  |  |
 | `0884185C` |  |  | todo |  |  |
@@ -1518,8 +1518,8 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0884E6BC` |  |  | todo |  |  |
 | `0884E724` |  |  | todo |  |  |
 | `0884E734` |  |  | todo |  |  |
-| `0884E748` |  |  | todo |  |  |
-| `0884E750` |  |  | todo |  |  |
+| `0884E748` | MovieReaderStop | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
+| `0884E750` | MovieReaderState | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `0884E758` |  |  | todo |  |  |
 | `0884E764` |  |  | todo |  |  |
 | `0884E794` |  |  | todo |  |  |
@@ -1556,7 +1556,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `088501A8` |  |  | todo |  |  |
 | `088501C8` |  |  | todo |  |  |
 | `0885022C` |  |  | todo |  |  |
-| `0885023C` |  |  | todo |  |  |
+| `0885023C` | MovieSoundCount | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `08850244` |  |  | todo |  |  |
 | `08850274` |  |  | todo |  |  |
 | `0885039C` |  |  | todo |  |  |
@@ -1600,10 +1600,10 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `08851330` |  |  | todo |  |  |
 | `08851350` |  |  | todo |  |  |
 | `088513B4` |  |  | todo |  |  |
-| `088513C4` |  |  | todo |  |  |
+| `088513C4` | MoviePictureCount | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `088513CC` |  |  | todo |  |  |
 | `0885141C` |  |  | todo |  |  |
-| `08851428` |  |  | todo |  |  |
+| `08851428` | MoviePictureState | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `08851430` |  |  | todo |  |  |
 | `0885143C` |  |  | todo |  |  |
 | `08851488` |  |  | todo |  |  |
@@ -1783,7 +1783,7 @@ Totals: done 2, todo 1879, verified 227 (of 2108).
 | `0885C008` |  |  | todo |  |  |
 | `0885C038` |  |  | todo |  |  |
 | `0885C084` |  |  | todo |  |  |
-| `0885C10C` |  |  | todo |  |  |
+| `0885C10C` | SoundHandleRelease | small.cpp | verified | 08 small | verify clean in a long replay; 10000 direct calls: same results with swaps on and skipped |
 | `0885C114` |  |  | todo |  |  |
 | `0885C128` |  |  | todo |  |  |
 | `0885C180` |  |  | todo |  |  |

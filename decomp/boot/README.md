@@ -15,6 +15,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 | Graphics library: the functions taking a context, its start-up, chip callbacks, debug screen settings | [gu_context.cpp](gu_context.cpp), [gu.h](gu.h) | 24 |
 | Graphics library: setters on the current context, buffers, on/off states, callbacks, pause/resume | [gu_state.cpp](gu_state.cpp), [gu.h](gu.h) | 26 |
 | Graphics library: frame steps: buffers and their swap, sending and calling lists, ending objects, waiting for a signal | [gu_frame.cpp](gu_frame.cpp), [gu.h](gu.h) | 9 |
+| Small one-line functions from across the engine: fixed answers, empty steps, one field read or stored | [small.cpp](small.cpp), [small.h](small.h) | 25 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -241,3 +242,13 @@ function too, was the same with the swaps on and skipped and under `TF_DECOMP_VE
 in the ring, so it never waited on the real flag). `SendList` would hand a real list to the chip, so it was checked in the
 replay: all 15 screenshots of a full session were identical with the swaps on and skipped. Under `TF_DECOMP_VERIFY` its only
 difference is the chip's list id one higher, because the original and the swap each send the list.
+
+## Small one-line functions ([small.cpp](small.cpp), [small.h](small.h))
+
+Functions whose whole body is one step, written with four macros: `ANSWER` (a fixed number, e.g. the region code 6 or the
+system save size 0xFCA8), `NOTHING` (an empty step), `FIELD` (one word of the object given) and `STORE` (the second argument
+into one field), plus `FloatAbs` and `SoundHandleRelease`. Each address and meaning is in the file's comments.
+
+Checked: 10,000 random direct calls (on a scratch block of random words, with `r2` randomised before each call) gave the
+same hash with the swaps on, skipped and under `TF_DECOMP_VERIFY`; a deliberate mistake changed it; a long replay with
+verify was clean (13 reached). `FloatAbs` works on float registers, which the test cannot set or read: marked done.
