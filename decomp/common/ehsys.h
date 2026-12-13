@@ -207,6 +207,27 @@ constexpr uint32_t UnloadSoundBanks = 0x245526EE;   /* unloads sound banks 5, 4,
 constexpr uint32_t UpdateSaveChecksum = 0xA045CACE;   /* recomputes the save's checksum */
 constexpr uint32_t UpdateWindow = 0x39ADDA9F;   /* one frame of a window block; its answer */
 constexpr uint32_t WaitFrame = 0xF1BC43DB;   /* lets one frame pass (ends the thread's frame) */
+/* added with liblabo (the Labo debug menu) */
+constexpr uint32_t RegisterScript = 0xB4471B5E;   /* (main, exit, data) registers a module's main and exit functions with the engine (called from module_start) */
+constexpr uint32_t LeaveToScene = 0x08813E19;   /* (guess) (scene, 0) ends the running scene; the Labo calls it with its own scene 9 when it closes */
+constexpr uint32_t PrintText = 0xC87BAB32;   /* (x, y, format, ...) debug text at a pixel position, formatted like printf; goes through the engine's text-table converter */
+constexpr uint32_t SetFontLayer = 0x4878E980;   /* (list) the display list the font draws into */
+constexpr uint32_t CopyString = 0xEC6F1CF2;   /* strcpy */
+constexpr uint32_t FormatString = 0x7661E728;   /* sprintf (any number of arguments) */
+constexpr uint32_t ReadWholeFile = 0xBF3E9066;   /* (guess) (device, path, buffer, size) reads a file into a buffer and waits for it */
+constexpr uint32_t VoiceTableRow = 0xE167E1C0;   /* (guess) (story flag, pack, voice, voice-id table) the row of a character's voice table for a voice */
+constexpr uint32_t PasswordStart = 0x932AE9C8;   /* libpassword: opens the Password Machine screen */
+constexpr uint32_t PasswordStep = 0x516C75F9;   /* libpassword: one frame of it; non-zero when it closes */
+constexpr uint32_t SelectCardStart = 0xBF2B46D7;   /* libselect_card: (0, 0, 0, 0) opens the card picker (the Labo's "Rental") */
+constexpr uint32_t SelectCardStep = 0x5B395307;   /* libselect_card: one frame of it; non-zero when it closes */
+constexpr uint32_t ConvMachineStart = 0x0BB25540;   /* libconv_machine: opens the Card Convert Machine */
+constexpr uint32_t ConvMachineStep = 0xCD9BCE9B;   /* libconv_machine: one frame of it; non-zero when it closes */
+constexpr uint32_t CardAlbumStart = 0xEE554159;   /* libcardalbum: (0, 0) opens the Card Album */
+constexpr uint32_t CardAlbumPoll = 0x43AB5667;   /* libcardalbum: one frame of it; non-zero when it closes */
+constexpr uint32_t DuelRecordStart = 0x6ADB95DB;   /* libduelrecord: (heap or 0) opens Duel Ranking */
+constexpr uint32_t DuelRecordStep = 0x420F9405;   /* libduelrecord: one frame of it; non-zero when it closes */
+constexpr uint32_t TutorialListStart = 0x41015B0F;   /* libtutoriallist: (0, 0) opens the Tutorial list */
+constexpr uint32_t TutorialListStep = 0xCF2830FF;   /* libtutoriallist: one frame of it; non-zero when it closes */
 }  // namespace nid
 
 
