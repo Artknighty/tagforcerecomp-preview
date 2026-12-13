@@ -68,3 +68,44 @@ static void swap_DrawBackground(SwapCtx &x) {
     x.ret(list);
 }
 static SwapReg reg_DrawBackground({"libconv_machine.DrawBackground", MODULE, fn::DrawBackground, swap_DrawBackground});
+
+static void swap_DrawFlash(SwapCtx &x) {
+    constexpr uint32_t kRenderTargetOffset = 0x174000;
+    constexpr uint32_t kRenderTargetSize = 512;
+    constexpr uint32_t kFlashSourceWidth = 480;
+    constexpr uint32_t kFlashSourceHeight = 272;
+    constexpr uint32_t kScreenWidth = 480;
+    constexpr uint32_t kScreenHeight = 272;
+
+    uint32_t list = x.arg(0);
+    const uint32_t alpha = x.arg(1) & 0xFF;
+    if (!alpha) { x.ret(list); return; }
+    if (alpha == 0xFF) {
+        list = x.callLocal(fn::DrawAnimation, list, 4);
+        if (!list) { x.ret(0); return; }
+    }
+
+    list = x.callNid(nid::FlushTexture, list);
+    list = x.callNid(nid::SetRenderTarget, list, kRenderTargetOffset, 0xFFFFFFFF,
+        kRenderTargetSize, kRenderTargetSize, 3);
+    list = x.callNid(nid::DisableState, list, 9);
+    list = ehsys::SetTextureFunction(x, list, 4, 0);
+    list = ehsys::SetColor(x, list, 0xFF000000);
+    list = ehsys::SetSpriteSize(x, list, 0, 0, kFlashSourceWidth, kFlashSourceHeight);
+    list = ehsys::DrawSprite(x, list, 0, 0, 0, 0, 0, 0, 0);
+    list = x.callNid(nid::EnableState, list, 9);
+    list = ehsys::SetTextureFunction(x, list, 0, 1);
+    list = ehsys::SetColor(x, list, 0xFFFFFFFF);
+    list = x.callLocal(fn::DrawAnimation, list, 4);
+    list = x.callNid(nid::ResetRenderTarget, list);
+    list = x.callNid(nid::FlushTexture, list);
+    list = ehsys::SetTextureMode(x, list, 3, 0, 0, 0);
+    const uint32_t edram = x.callNid(nid::GetEdramAddress);
+    list = x.callNid(nid::SetTextureImage, list, 0, kRenderTargetSize, kRenderTargetSize,
+        kRenderTargetSize, edram + kRenderTargetOffset);
+    list = ehsys::SetColor(x, list, (alpha << 24) | 0x00FFFFFF);
+    list = ehsys::SetSpriteSize(x, list, kScreenWidth, kScreenHeight, kScreenWidth, kScreenHeight);
+    list = ehsys::DrawSprite(x, list, 0, 0, 0, 0, 0, 0, 0);
+    x.ret(ehsys::SetTextureFunction(x, list, 0, 1));
+}
+static SwapReg reg_DrawFlash({"libconv_machine.DrawFlash", MODULE, fn::DrawFlash, swap_DrawFlash});

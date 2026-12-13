@@ -247,6 +247,7 @@ constexpr uint32_t FlushTexture = 0xB4F2178B;   /* (list) makes the GPU reload t
 constexpr uint32_t SetRenderTarget = 0x5DE4869F;   /* (list, video memory offset, -1, width, height, pixel format) draws into an area of video memory */
 constexpr uint32_t ResetRenderTarget = 0xB9064026;   /* (list) back to drawing on the screen */
 constexpr uint32_t SetTextureImage = 0x3DE5C8DC;   /* (list, level, width, height, buffer width, address) the texture is a picture in memory */
+constexpr uint32_t GetEdramAddress = 0xE47E40E4;   /* sceGeEdramGetAddr: base of graphics memory */
 constexpr uint32_t CardFromPassword = 0x184577B1;   /* (8-digit number) the card id with this password, or a value outside the card ids */
 constexpr uint32_t GetConversionCardValue = 0xD4DE5DD8;   /* (guess) value used to choose a card from the conversion machine's pool */
 constexpr uint32_t LoadModelResource = 0x3765ED01;   /* (guess) (model source, optional companion) creates a model resource */
