@@ -116,6 +116,25 @@ struct AnimationEntry {
 };
 static_assert(sizeof(AnimationEntry) == 4, "AnimationEntry layout");
 
+struct FlyingCard {
+    float x;
+    float y;
+    float z;
+    uint32_t state;
+    int32_t timer;
+};
+static_assert(sizeof(FlyingCard) == 20, "flying card layout");
+
+struct ConversionOutput {
+    float x;
+    float y;
+    float z;
+    uint32_t shown;
+    float rotationX;
+    float rotationZ;
+};
+static_assert(sizeof(ConversionOutput) == 24, "conversion output layout");
+
 struct ModelResourceState {
     uint8_t unknown0000[0x20];
     float unknown0020;
@@ -167,7 +186,9 @@ struct ConversionRuntimeState {
     uint16_t selectedCards[10];
     uint8_t unknown5FA0[0xB4];
     uint16_t currentCardId;
-    uint8_t unknown6056[4];
+    uint8_t glow;
+    uint8_t zoom;
+    uint8_t unknown6058[2];
     uint16_t nameX;
     uint8_t nameFontWidth;
     uint8_t unknown605D;
@@ -187,27 +208,35 @@ struct ConversionRuntimeState {
     uint8_t flash;
     uint8_t flashFadeFlags;
     uint8_t unknown6477;
-    uint8_t flyingCards[100 * 20];
+    FlyingCard flyingCards[100];
+    ConversionOutput output;
+    uint8_t unknown6C60[4];
 };
 static_assert(offsetof(ConversionRuntimeState, flowState) == 0x5F80, "runtime flow state offset");
-static_assert(offsetof(ConversionRuntimeState, step) == 0x5F82, "runtime step offset");
+static_assert(offsetof(ConversionRuntimeState, step) == 0x5F82, "runtime function step offset");
 static_assert(offsetof(ConversionRuntimeState, termStep) == 0x5F84, "runtime teardown step offset");
-static_assert(offsetof(ConversionRuntimeState, selectedCardCount) == 0x5F88, "runtime selected-card count offset");
-static_assert(offsetof(ConversionRuntimeState, selectedCards) == 0x5F8C, "runtime selected-card list offset");
+static_assert(offsetof(ConversionRuntimeState, selectedCardCount) == 0x5F88, "selected card count offset");
+static_assert(offsetof(ConversionRuntimeState, selectedCards) == 0x5F8C, "selected card list offset");
 static_assert(offsetof(ConversionRuntimeState, currentCardId) == 0x6054, "runtime card id offset");
+static_assert(offsetof(ConversionRuntimeState, glow) == 0x6056, "runtime glow offset");
+static_assert(offsetof(ConversionRuntimeState, zoom) == 0x6057, "runtime zoom offset");
 static_assert(offsetof(ConversionRuntimeState, nameX) == 0x605A, "runtime name position offset");
 static_assert(offsetof(ConversionRuntimeState, nameFontWidth) == 0x605C, "runtime font width offset");
-static_assert(offsetof(ConversionRuntimeState, messageTextLength) == 0x605E, "runtime message length offset");
+static_assert(offsetof(ConversionRuntimeState, messageTextLength) == 0x605E, "runtime text length offset");
 static_assert(offsetof(ConversionRuntimeState, messageCharacterCount) == 0x6060, "runtime message character count offset");
 static_assert(offsetof(ConversionRuntimeState, messageText) == 0x6062, "runtime message text offset");
 static_assert(offsetof(ConversionRuntimeState, typingFlags) == 0x6452, "runtime typing flags offset");
 static_assert(offsetof(ConversionRuntimeState, messageFlags) == 0x6462, "runtime message flags offset");
 static_assert(offsetof(ConversionRuntimeState, modelHeap) == 0x6464, "runtime model heap offset");
 static_assert(offsetof(ConversionRuntimeState, cardPictureCache) == 0x6468, "runtime picture cache offset");
-static_assert(offsetof(ConversionRuntimeState, timer) == 0x646C, "runtime timer offset");
+static_assert(offsetof(ConversionRuntimeState, timer) == 0x646C, "runtime state timer offset");
 static_assert(offsetof(ConversionRuntimeState, loadedModuleId) == 0x6470, "runtime module id offset");
 static_assert(offsetof(ConversionRuntimeState, lidState) == 0x6474, "runtime lid state offset");
-static_assert(offsetof(ConversionRuntimeState, flyingCards) == 0x6478, "runtime flying-card buffer offset");
+static_assert(offsetof(ConversionRuntimeState, flash) == 0x6475, "runtime flash alpha offset");
+static_assert(offsetof(ConversionRuntimeState, flashFadeFlags) == 0x6476, "runtime flash fade flags offset");
+static_assert(offsetof(ConversionRuntimeState, flyingCards) == 0x6478, "runtime flying card array offset");
+static_assert(offsetof(ConversionRuntimeState, output) == 0x6C48, "runtime output pose offset");
+static_assert(sizeof(ConversionRuntimeState) == 0x6C64, "conversion runtime state size");
 
 constexpr uint32_t kPackResources = 0x08F0513C;
 constexpr uint32_t kPackResourceCount = 2;

@@ -19,6 +19,37 @@ static void swap_ConvInit(SwapCtx &x) {
 }
 static SwapReg reg_ConvInit({"libconv_machine.ConvInit", MODULE, fn::ConvInit, swap_ConvInit});
 
+static void swap_ConvUpdate(SwapCtx &x) {
+    ConversionRuntimeState &runtime = runtimeState(x);
+    const uint16_t step = runtime.flowState;
+    if (step >= 10) { x.ret(0); return; }
+    if (step == 0) {
+        if (x.callLocal(fn::LoadPoll)) {
+            runtime.flowState = 1;
+            x.callNid(nid::StartFade, 1, 0xFF000000, 16);
+            x.callNid(nid::StopSoundChannel, 8);
+            ehsys::SetScreenOverlay(x, false);
+        }
+        x.ret(0);
+        return;
+    }
+
+    if (step <= 1 && !x.callLocal(fn::Intro)) { x.ret(0); return; }
+    if (step <= 2 && !x.callLocal(fn::Select)) { x.ret(0); return; }
+    if (step <= 3 && !x.callLocal(fn::Insert)) { x.ret(0); return; }
+    if (step <= 4 && !x.callLocal(fn::Convert)) { x.ret(0); return; }
+    if (step <= 5 && !x.callLocal(fn::Result)) { x.ret(0); return; }
+    if (step <= 7 && !x.callLocal(fn::Ask)) { x.ret(0); return; }
+    if (step <= 8) {
+        if (!x.callNid(nid::IsFadeDone)) { x.ret(0); return; }
+        runtime.flowState = 9;
+        x.ret(0);
+        return;
+    }
+    x.ret(x.callLocal(fn::Term) != 0);
+}
+static SwapReg reg_ConvUpdate({"libconv_machine.ConvUpdate", MODULE, fn::ConvUpdate, swap_ConvUpdate});
+
 static void swap_Term(SwapCtx &x) {
     ConversionRuntimeState &state = runtimeState(x);
     uint16_t &step = state.termStep;

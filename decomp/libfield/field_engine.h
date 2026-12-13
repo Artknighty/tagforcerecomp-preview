@@ -9,12 +9,12 @@ namespace engine {
 
 namespace nid {
 /* matrices and 3D state */
-constexpr uint32_t MatrixMode = 0x4F22C9AA;   /* (guess) (0 projection, 1 view, 2 world) */
+using ehsys::nid::MatrixMode;
 constexpr uint32_t PushMatrix = 0xF2BD0694;   /* (guess) */
 constexpr uint32_t PopMatrix = 0xF8CDBCAB;    /* (guess) */
-constexpr uint32_t LoadIdentity = 0x9EFDC9B9; /* (guess) */
+using ehsys::nid::LoadIdentity;
 constexpr uint32_t Ortho = 0x8EA5CCE1;        /* (guess) (left, right, bottom, top, near, far) in f12..f17 */
-constexpr uint32_t Translate = 0x0089B865;    /* (guess) (vector) */
+using ehsys::nid::Translate;
 constexpr uint32_t TranslateB = 0x42C464D5;   /* (guess) (vector) */
 constexpr uint32_t StencilFunc = 0x578BC0A3;  /* (guess) (list, function, reference, mask) */
 constexpr uint32_t StencilOp = 0xF566A6A1;    /* (guess) (list, fail, depth fail, pass) */
@@ -47,15 +47,15 @@ constexpr uint32_t SetDepthRange = 0x758DE09D;   /* (guess) (list, near, far) */
 constexpr uint32_t SetFrontFace = 0xA36635DA;    /* (guess) (list, mode) */
 constexpr uint32_t SetShadeMode = 0x5C1AEE8E;    /* (guess) (list, mode) */
 constexpr uint32_t SetFog = 0x917CC4D5;          /* (guess) (near in f12, far in f13, list, colour) */
-constexpr uint32_t LookAt = 0xE2A5CE8D;          /* (guess) (eye, target, up) */
-constexpr uint32_t UpdateViewMatrix = 0xD1C6F209;/* (guess) () */
+using ehsys::nid::LookAt;
+using ehsys::nid::UpdateViewMatrix;
 constexpr uint32_t CurrentMatrix = 0x53636C1D;   /* () the address of the current matrix; its +0x30 is the translation row */
 constexpr uint32_t VectorAddB = 0x15BE7861;      /* (guess) (out, a, b): four floats */
 constexpr uint32_t SetLight = 0x1C2A8EDD;        /* (guess) (list, index, light block) */
 constexpr uint32_t SetAmbientColour = 0xD6E0AA6A;/* (guess) (list, ABGR) */
 constexpr uint32_t EnableLights = 0xD71FA940;    /* (guess) (list) */
 constexpr uint32_t FinishLights = 0x94982653;    /* (guess) (list, 0) */
-constexpr uint32_t Cosine = 0x7D880441;          /* (guess) (angle in f12): in f0 */
+using ehsys::nid::Cosine;
 constexpr uint32_t Normalize2D = 0x803FC64B;     /* (guess) (out, in): two floats */
 constexpr uint32_t Sub2D = 0x8B52B60D;           /* (guess) (out, a, b): two floats, a - b */
 constexpr uint32_t Dot2D = 0xBB54BCFE;           /* (guess) (a, b): the dot product in f0 */
@@ -67,8 +67,8 @@ constexpr uint32_t VectorZero = 0xC0028BAA;      /* (guess) (out): the call take
 constexpr uint32_t MatrixRotateAxis = 0xD63C9E95;/* (guess) (angle in f12, out, in) */
 constexpr uint32_t AlphaFunc = 0xC8DF61CD;       /* (guess) (list, function, reference, mask) */
 constexpr uint32_t PixelMask = 0x942E589C;       /* (guess) (list, mask) */
-constexpr uint32_t SetUvOffset = 0x7B1755CF;     /* (guess) (u in f12, v in f13, list) */
-constexpr uint32_t SetUvScale = 0x3E24ACE1;      /* (guess) (u in f12, v in f13, list) */
+using ehsys::nid::SetUvOffset;
+using ehsys::nid::SetUvScale;
 constexpr uint32_t ApplyTextureState = 0x02C26DF1;/* (guess) (list) */
 constexpr uint32_t UploadMatrix = 0x5B05F797;    /* (guess) (list) writes the matrix chosen with MatrixMode */
 constexpr uint32_t Copy4 = 0x1FE543F1;           /* (out, in): four floats */
