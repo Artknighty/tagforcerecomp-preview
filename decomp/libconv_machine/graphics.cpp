@@ -249,6 +249,65 @@ static void rotateCurrentMatrix(SwapCtx &x, uint32_t rotation, float angle) {
     x.callNidKeepRegs(rotation);
 }
 
+struct LidAnimationRequest {
+    float direction;
+    uint8_t unknown0004[12];
+};
+static_assert(sizeof(LidAnimationRequest) == 16, "lid animation request layout");
+
+static void swap_DrawLid(SwapCtx &x) {
+    constexpr uint32_t kClosingMode = 1;
+    constexpr uint32_t kOpeningMode = 2;
+    constexpr uint8_t kLidModeMask = 0x06;
+    constexpr uint8_t kLidModeShift = 1;
+    constexpr uint8_t kLidTransitionMask = 0x0F;
+    constexpr uint8_t kLidClosingComplete = 0x08;
+
+    uint32_t list = x.callNid(nid::BeginList, 2, 0);
+    list = x.callNid(nid::ApplyTextureState, list);
+    x.callNid(nid::EndList, list);
+
+    x.callLocal(fn::SetCamera, 1);
+    x.callNid(nid::MatrixMode, 2);
+
+    GuestStack stack(x, 96);
+    const uint32_t setupAddress = stack.addr() + 44;
+    const uint32_t requestAddress = stack.addr() + 28;
+    x.callNid(nid::MemSet, setupAddress, 0, sizeof(ModelDrawSetup));
+    ModelDrawSetup &setup = x.at<ModelDrawSetup>(setupAddress);
+    setup.unknown0000 = 2;
+    setup.unknown0004 = 2;
+    x.callNidKeepRegs(nid::LoadIdentity);
+
+    const uint32_t model = x.callLocal(fn::GetModel, kLidModelResourceId);
+    x.callNid(nid::MemSet, requestAddress, 0, sizeof(LidAnimationRequest));
+    LidAnimationRequest &request = x.at<LidAnimationRequest>(requestAddress);
+    uint32_t mode = (runtimeState(x).lidState & kLidModeMask) >> kLidModeShift;
+    if (mode == kOpeningMode) request.direction = 1.0f;
+    else if (mode == kClosingMode) request.direction = -1.0f;
+    x.callNid(nid::UpdateModel, model, requestAddress);
+
+    mode = (runtimeState(x).lidState & kLidModeMask) >> kLidModeShift;
+    ModelResourceState &modelState = x.at<ModelResourceState>(model);
+    if (mode == kClosingMode) {
+        if (modelState.unknown0020 < 0.0f) {
+            modelState.unknown0020 = 0.0f;
+            uint8_t &flags = runtimeState(x).lidState;
+            flags = (uint8_t)((flags & ~kLidTransitionMask) | kLidClosingComplete);
+        }
+    } else if (mode == kOpeningMode) {
+        const int32_t comparisonTarget = (int32_t)x.callNid(nid::GetModelProperty, model);
+        if (modelState.unknown0020 >= (float)comparisonTarget) {
+            const int32_t target = (int32_t)x.callNid(nid::GetModelProperty, model);
+            modelState.unknown0020 = (float)target;
+            runtimeState(x).lidState &= (uint8_t)~kLidTransitionMask;
+        }
+    }
+
+    x.ret(x.callNid(nid::SetModelAnimation, model, setupAddress));
+}
+static SwapReg reg_DrawLid({"libconv_machine.DrawLid", MODULE, fn::DrawLid, swap_DrawLid});
+
 static void swap_DrawCard3D(SwapCtx &x) {
     const uint32_t stateAddress = x.arg(0);
     if (x.at<uint32_t>(stateAddress + offsetof(Card3DState, unknown000C)) != 1) return;
