@@ -5,7 +5,7 @@ swaps in this folder and `progress.tsv`. Status: **todo** (still generated code)
 the original), **verified** (checked: replays with the swap on and off match, and/or `TF_DECOMP_VERIFY` found no difference),
 **skipped** (left generated, with the reason). Batch = the pull request that brought it.
 
-Totals: todo 2049, verified 59 (of 2108).
+Totals: todo 2022, verified 86 (of 2108).
 
 | Address | Swap | File | Status | Batch | Note |
 |---|---|---|---|---|---|
@@ -310,33 +310,33 @@ Totals: todo 2049, verified 59 (of 2108).
 | `08816694` |  |  | todo |  |  |
 | `08816AB4` |  |  | todo |  |  |
 | `08816B1C` |  |  | todo |  |  |
-| `08816C3C` |  |  | todo |  |  |
-| `08816C64` |  |  | todo |  |  |
-| `088171D8` |  |  | todo |  |  |
-| `08817784` |  |  | todo |  |  |
-| `088178B4` |  |  | todo |  |  |
-| `08817920` |  |  | todo |  |  |
-| `08817978` |  |  | todo |  |  |
-| `088179A8` |  |  | todo |  |  |
-| `088179F4` |  |  | todo |  |  |
-| `08817C5C` |  |  | todo |  |  |
-| `08817D70` |  |  | todo |  |  |
-| `088180B8` |  |  | todo |  |  |
-| `08818120` |  |  | todo |  |  |
-| `08818194` |  |  | todo |  |  |
-| `0881850C` |  |  | todo |  |  |
-| `08818730` |  |  | todo |  |  |
-| `08818894` |  |  | todo |  |  |
-| `0881891C` |  |  | todo |  |  |
-| `088189A4` |  |  | todo |  |  |
-| `08818A2C` |  |  | todo |  |  |
-| `08818AB4` |  |  | todo |  |  |
-| `08818B3C` |  |  | todo |  |  |
-| `08818BC4` |  |  | todo |  |  |
-| `08818CA0` |  |  | todo |  |  |
-| `08818D74` |  |  | todo |  |  |
-| `08818DB8` |  |  | todo |  |  |
-| `08818DEC` |  |  | todo |  |  |
+| `08816C3C` | Multiply64 | softfloat.cpp | verified | 02 softfloat | replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls |
+| `08816C64` | Divide64 | softfloat.cpp | verified | 02 softfloat | replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls; divide by zero stops at the same break |
+| `088171D8` | Remainder64 | softfloat.cpp | verified | 02 softfloat | replay identical on/off (runs there); TF_DECOMP_VERIFY clean in replay and 4,000 direct calls; divide by zero stops at the same break |
+| `08817784` | PackFloat | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `088178B4` | UnpackFloat | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08817920` | UnpackFloatStoreKind | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08817978` | MakeFloat | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `088179A8` | FloatToDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `088179F4` | PackDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08817C5C` | UnpackDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08817D70` | AddDoubleParts | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `088180B8` | AddDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818120` | SubtractDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818194` | MultiplyDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `0881850C` | DivideDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818730` | CompareDoubleParts | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818894` | DoubleEqual | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `0881891C` | DoubleNotEqual | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `088189A4` | DoubleGreater | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818A2C` | DoubleGreaterOrEqual | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818AB4` | DoubleLess | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818B3C` | DoubleLessOrEqual | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818BC4` | IntToDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818CA0` | DoubleToInt | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818D74` | NegateDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818DB8` | MakeDouble | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
+| `08818DEC` | DoubleToFloat | softfloat.cpp | verified | 02 softfloat | not reached in the replays; TF_DECOMP_VERIFY clean in 4,000-12,000 direct calls (random, special and edge values) |
 | `08818E64` |  |  | todo |  |  |
 | `08818E6C` |  |  | todo |  |  |
 | `08818E74` |  |  | todo |  |  |

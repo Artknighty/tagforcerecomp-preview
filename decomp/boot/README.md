@@ -9,6 +9,7 @@ pull request per batch; [PROGRESS.md](PROGRESS.md) lists every function and its 
 |---|---|---|
 | Window drawing, layout and input | [window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window_layout.cpp](window_layout.cpp), [window_update.cpp](window_update.cpp) | 26 |
 | C library: memory, byte texts, 16-bit texts, random numbers, search | [clib.cpp](clib.cpp), [clib.h](clib.h) | 33 |
+| Arithmetic: 64-bit integers, software `double` and float conversions | [softfloat.cpp](softfloat.cpp), [softfloat.h](softfloat.h) | 27 |
 
 ## Window drawing ([window.cpp](window.cpp), [window_content.cpp](window_content.cpp), [window.h](window.h), [boot.h](boot.h))
 
@@ -68,3 +69,30 @@ Checked: the replay `sessao_20261213_124536` (title to Free Duel, 3,800 frames) 
 (`TF_DECOMP_SKIP`), and `TF_DECOMP_VERIFY` finds no difference; 20 of the 33 run there. All 33 were also called directly (460 calls with
 edge cases: unaligned and overlapping blocks, empty texts, bytes above 0x7F, counts 0..100) from a test-only plugin under
 `TF_DECOMP_VERIFY`, with no difference. `BinarySearch` calls back into the game, so verify does not run it twice; the replay covers it.
+
+## Arithmetic ([softfloat.cpp](softfloat.cpp), [softfloat.h](softfloat.h))
+
+The PSP's processor does `float` maths in hardware but has no `double` unit and no 64-bit divide, so the compiler turned those
+operations into calls to a small library (GCC's "fp-bit" software floating point and its 64-bit helpers). A double is taken apart
+into kind / sign / exponent / fraction (`DoubleParts`, `FloatParts`), worked on, then put together with round-to-nearest-even.
+
+| Address | Swap | What it does |
+|---|---|---|
+| `08816C3C`, `08816C64`, `088171D8` | `Multiply64`, `Divide64`, `Remainder64` | 64-bit `*`, unsigned `/` and `%` (dividing by zero stops the game, as the original's built-in check does) |
+| `088178B4`, `08817920`, `08817784`, `08817978` | `UnpackFloat`, `UnpackFloatStoreKind`, `PackFloat`, `MakeFloat` | a float taken apart / put together |
+| `08817C5C`, `088179F4`, `08818DB8` | `UnpackDouble`, `PackDouble`, `MakeDouble` | the same for doubles (rounding and denormals happen in `PackDouble`) |
+| `08817D70`, `08818730` | `AddDoubleParts`, `CompareDoubleParts` | add and compare on taken-apart numbers |
+| `088180B8`, `08818120`, `08818194`, `0881850C` | `AddDouble`, `SubtractDouble`, `MultiplyDouble`, `DivideDouble` | `+ - * /` for doubles |
+| `08818894` .. `08818B3C` | `DoubleEqual`, `DoubleNotEqual`, `DoubleGreater`, `DoubleGreaterOrEqual`, `DoubleLess`, `DoubleLessOrEqual` | comparisons: a three-way answer; for a NaN each answers the value that makes its test false |
+| `08818BC4`, `08818CA0`, `088179A8`, `08818DEC`, `08818D74` | `IntToDouble`, `DoubleToInt`, `FloatToDouble`, `DoubleToFloat`, `NegateDouble` | conversions and `-a` |
+
+Written step by step like the original rather than with the PC's own `double` maths, because the results differ in corners:
+multiply and divide round twice when the answer is a denormal, NaNs keep this library's conventions (a float NaN's "quiet" bit is
+bit 20, a NaN result of `*` takes the product's sign, `inf - inf` and `0 * inf` give the library's own NaN at `088721B0`), and
+`DoubleToInt` answers the largest int of the right sign for values out of range.
+
+Checked: in the replay only the 64-bit integer functions run (captures identical with the swaps on and skipped, verify clean).
+All 27 were called directly from a test-only plugin under `TF_DECOMP_VERIFY` (which now also compares r3 and f0 for these):
+about 76,000 calls with random numbers, ±0, infinities, NaNs, denormals, values near overflow and short mantissas that make exact
+ties, with no difference. A deliberately wrong build was caught on every call. Dividing by zero stops at the same `break` with
+the swap and the original.

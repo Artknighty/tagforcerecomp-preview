@@ -25,6 +25,8 @@ typedef std::vector<std::vector<uint8_t>> Snap;
 Snap snapshot(const Regions &r) { Snap s; for (auto &p : r) s.emplace_back(mem_ptr(p.first), mem_ptr(p.first) + p.second); return s; }
 void restore(const Regions &r, const Snap &s) { for (size_t i = 0; i < r.size(); i++) memcpy(mem_ptr(r[i].first), s[i].data(), s[i].size()); }
 
+static std::string hex8(uint32_t v) { char b[9]; snprintf(b, sizeof b, "%08x", v); return b; }
+
 /* run the swap and the original from the same starting point and compare the result register and the declared memory regions */
 void verify(SwapCtx &x, const Swap &s) {
     CPU *c = x.c;
@@ -36,24 +38,29 @@ void verify(SwapCtx &x, const Swap &s) {
      * from the same starting point, compare those two, and finish with the original so the game continues as it would have. */
     if (!regs.empty()) { s.fn(x); *c = saved; restore(regs, before); }
     runOriginal(c);
-    const uint32_t origR2 = c->r[2];
-    const Snap orig = snapshot(regs);
+    const CPU orig = *c;
+    const Snap origMem = snapshot(regs);
     *c = saved; restore(regs, before);
     s.fn(x);
-    const uint32_t mineR2 = c->r[2];
+    const CPU swapped = *c;
     const Snap mine = snapshot(regs);
     if (!regs.empty()) { *c = saved; restore(regs, before); runOriginal(c); }
-    else c->r[2] = origR2;
-    if (origR2 != mineR2) {
-        fprintf(stderr, "[decomp] MISMATCH %s: swap=%08x original=%08x (a0=%08x a1=%08x a2=%08x a3=%08x)\n", s.name, mineR2, origR2, saved.r[4], saved.r[5], saved.r[6], saved.r[7]);
+    else { c->r[2] = orig.r[2]; c->r[3] = orig.r[3]; c->f[0] = orig.f[0]; }
+    /* the answer: r2 (and r3), or f0 */
+    const bool inF0 = s.result == Swap::InF0, wide = s.result == Swap::InR2R3;
+    const uint32_t origA = inF0 ? orig.f[0].u : orig.r[2], mineA = inF0 ? swapped.f[0].u : swapped.r[2];
+    if (origA != mineA || (wide && orig.r[3] != swapped.r[3])) {
+        fprintf(stderr, "[decomp] MISMATCH %s: swap=%08x%s original=%08x%s (a0=%08x a1=%08x a2=%08x a3=%08x)\n", s.name, mineA,
+                wide ? (":" + hex8(swapped.r[3])).c_str() : (inF0 ? " (f0)" : ""), origA, wide ? (":" + hex8(orig.r[3])).c_str() : "",
+                saved.r[4], saved.r[5], saved.r[6], saved.r[7]);
         return;
     }
-    for (size_t i = 0; i < regs.size(); i++) if (mine[i] != orig[i]) {
-        size_t k = 0; while (mine[i][k] == orig[i][k]) k++;
-        fprintf(stderr, "[decomp] MISMATCH %s: memory %08x+%zx differs (swap=%02x original=%02x)\n", s.name, regs[i].first, k, mine[i][k], orig[i][k]);
+    for (size_t i = 0; i < regs.size(); i++) if (mine[i] != origMem[i]) {
+        size_t k = 0; while (mine[i][k] == origMem[i][k]) k++;
+        fprintf(stderr, "[decomp] MISMATCH %s: memory %08x+%zx differs (swap=%02x original=%02x)\n", s.name, regs[i].first, k, mine[i][k], origMem[i][k]);
         const size_t from = k >= 16 ? k - 16 : 0, to = k + 16 < mine[i].size() ? k + 16 : mine[i].size();
         fprintf(stderr, "[decomp]   swap    :"); for (size_t j = from; j < to; j++) fprintf(stderr, " %02x", mine[i][j]);
-        fprintf(stderr, "\n[decomp]   original:"); for (size_t j = from; j < to; j++) fprintf(stderr, " %02x", orig[i][j]);
+        fprintf(stderr, "\n[decomp]   original:"); for (size_t j = from; j < to; j++) fprintf(stderr, " %02x", origMem[i][j]);
         fprintf(stderr, "\n");
         return;
     }
