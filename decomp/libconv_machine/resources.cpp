@@ -82,6 +82,82 @@ static void swap_GetPackResource(SwapCtx &x) {
 }
 static SwapReg reg_GetPackResource({"libconv_machine.GetPackResource", MODULE, fn::GetPackResource, swap_GetPackResource});
 
+static uint32_t findTextureByFormat(SwapCtx &x, uint32_t archive, uint32_t pathFormat, int8_t letter) {
+    GuestStack path(x, 256);
+    x.callNid(nid::FormatString, path.addr(), pathFormat, (uint32_t)(int32_t)letter);
+    return ehsys::FindTexture(x, archive, path.addr(), 0);
+}
+
+static void swap_GetResource(SwapCtx &x) {
+    const uint16_t id = (uint16_t)x.arg(0);
+    if (id & 0x8000) {
+        const int32_t index = findResource(x, id, here(x, kResources12), (int32_t)kResource12Count, sizeof(Resource12));
+        if (index < 0) { x.ret(0); return; }
+        Resource12 &resource = x.at<Resource12>(here(x, kResources12) + sizeof(Resource12) * (uint32_t)index);
+        if (resource.data) { x.ret(resource.data); return; }
+        const uint32_t archive = x.callLocal(fn::GetPackResource, 1);
+        if (!archive) { x.ret(0); return; }
+
+        int8_t letter;
+        if (id >= 0x8036 && id < 0x8038) {
+            const uint32_t mode = x.callNid(nid::GetUiMode);
+            letter = x.at<int8_t>(here(x, kUiVariantLetters) + mode);
+        } else {
+            letter = x.at<int8_t>(here(x, kLanguageLetters) + ehsys::GetLanguage(x));
+        }
+        resource.data = findTextureByFormat(x, archive, resource.name, letter);
+        x.ret(resource.data);
+        return;
+    }
+
+    if (id & 0x1000) {
+        const int32_t index = findResource(x, id, here(x, kResources16), (int32_t)kResource16Count, sizeof(Resource16));
+        if (index < 0) { x.ret(0); return; }
+        Resource16 &resource = x.at<Resource16>(here(x, kResources16) + sizeof(Resource16) * (uint32_t)index);
+        if (resource.buffer) { x.ret(resource.buffer); return; }
+        const uint32_t archive = x.callLocal(fn::GetPackResource, 2);
+        if (!archive) { x.ret(0); return; }
+        const int8_t letter = x.at<int8_t>(here(x, kLanguageLetters) + ehsys::GetLanguage(x));
+        resource.buffer = findTextureByFormat(x, archive, resource.pathFormat, letter);
+        x.ret(resource.buffer);
+        return;
+    }
+    x.ret(0);
+}
+static SwapReg reg_GetResource({"libconv_machine.GetResource", MODULE, fn::GetResource, swap_GetResource});
+
+static void swap_GetModel(SwapCtx &x) {
+    const uint16_t id = (uint16_t)x.arg(0);
+    const int32_t index = (int32_t)x.callLocal(fn::FindResource, id, here(x, kResources20),
+        kResource20Count, sizeof(Resource20));
+    if (index < 0) { x.ret(0); return; }
+    Resource20 &resource = x.at<Resource20>(here(x, kResources20) + sizeof(Resource20) * (uint32_t)index);
+    if (resource.model) { x.ret(id); return; }
+    if (!(id & 0x1000)) { x.ret(0); return; }
+
+    const uint32_t archive = x.callLocal(fn::GetPackResource, 2);
+    if (!archive) { x.ret(0); return; }
+    const uint32_t source = ehsys::FindTexture(x, archive, resource.modelSource, 0);
+    const uint32_t metadata = resource.modelMetadata
+        ? ehsys::FindTexture(x, archive, resource.modelMetadata, 0) : 0;
+    const uint32_t companion = resource.modelCompanion
+        ? ehsys::FindTexture(x, archive, resource.modelCompanion, 0) : 0;
+
+    if (!metadata) {
+        resource.model = x.callNid(nid::LoadModelResource, source, 0);
+    } else if (x.at<uint32_t>(metadata) == kModelMetadataMagic) {
+        resource.model = x.callNid(nid::LoadModelResource, source, 0);
+        resource.model = x.callNid(nid::ConfigureModelResource, resource.model, metadata);
+    } else {
+        resource.model = x.callNid(nid::LoadModelResource, source, metadata);
+    }
+    if (companion) {
+        resource.model = x.callNid(nid::AttachModelResource, resource.model, companion);
+    }
+    x.ret(resource.model);
+}
+static SwapReg reg_GetModel({"libconv_machine.GetModel", MODULE, fn::GetModel, swap_GetModel});
+
 static void swap_PackLoaded(SwapCtx &x) {
     const bool success = (int32_t)x.arg(1) > 0;
     uint8_t &flags = packLoadState(x).flags;
@@ -95,6 +171,43 @@ static void swap_PackLoaded(SwapCtx &x) {
     x.ret(success);
 }
 static SwapReg reg_PackLoaded({"libconv_machine.PackLoaded", MODULE, fn::PackLoaded, swap_PackLoaded});
+
+static void swap_LoadPoll(SwapCtx &x) {
+    const uint8_t flags = packLoadState(x).flags;
+    if (!(flags & 1)) { x.ret(0); return; }
+
+    switch (loadStep(x)) {
+    case 0:
+        runtimeState(x).cardPictureCache = x.callNid(nid::OpenCardPictureCache,
+            here(x, kCardPictureCacheMemory), kCardPictureCacheBytes, 0);
+        x.callLocal(fn::GetPackResource, 2);
+        x.ret(0);
+        return;
+    case 1:
+        x.callLocal(fn::GetPackResource, 1);
+        x.ret(0);
+        return;
+    case 2:
+        if (!x.callNid(nid::CardPictureCacheReady, runtimeState(x).cardPictureCache)) {
+            x.ret(0);
+            return;
+        }
+        setLoadStep(x, loadStep(x) + 1);
+        x.ret(0);
+        return;
+    case 3:
+        x.callNid(nid::QueueLoad, 2, here(x, kModulePath), x.addr(fn::ModuleLoaded), 0);
+        setLoadStep(x, loadStep(x) + 1);
+        x.ret(0);
+        return;
+    default:
+        x.callLocal(fn::CloseLid);
+        setLoadStep(x, 0);
+        x.ret(1);
+        return;
+    }
+}
+static SwapReg reg_LoadPoll({"libconv_machine.LoadPoll", MODULE, fn::LoadPoll, swap_LoadPoll});
 
 static void swap_ModuleLoaded(SwapCtx &x) {
     const uint32_t moduleId = x.arg(0);
