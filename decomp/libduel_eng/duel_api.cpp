@@ -30,6 +30,13 @@ void swap_GetPlayerDuelDeckBuffer(SwapCtx &x) {
 }
 SwapReg reg_GetPlayerDuelDeckBuffer({"libduel_eng.GetPlayerDuelDeckBuffer", MODULE, offsetOf(0x09F622DC), swap_GetPlayerDuelDeckBuffer, true});
 
+/* FUN_09f623f4(index): read one 16-bit entry from the engine's unknown 0x3830 array. */
+void swap_GetDuelUnknown3830Value(SwapCtx &x) {
+    const uint32_t index = x.arg(0);
+    x.ret(duelUnknown3830Entry(x, index).value);
+}
+SwapReg reg_GetDuelUnknown3830Value({"libduel_eng.GetDuelUnknown3830Value", MODULE, offsetOf(0x09F623F4), swap_GetDuelUnknown3830Value, true});
+
 /* FUN_09f62600(): whose turn it is (0 or 1). */
 void swap_GetTurnPlayer(SwapCtx &x) { x.ret(x.at<uint32_t>(kDuelTurnPlayer)); }
 SwapReg reg_GetTurnPlayer({"libduel_eng.GetTurnPlayer", MODULE, offsetOf(0x09F62600), swap_GetTurnPlayer, true});
