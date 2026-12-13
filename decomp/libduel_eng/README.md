@@ -40,6 +40,30 @@
 | `CurrentListItemAddress` / `IsCursorAtListEnd` | `FUN_09f62cd4` / `FUN_09f62d18` | Cursor helpers over the list at `0x09F7E00C` with counter `0x09F7E008`. |
 | `SaveMonsterZones` / `RestoreMonsterZones` | `FUN_09e75994` / `FUN_09e759d8` | Copy both players' five monster slots (100 bytes each) to and from a buffer. |
 
+### Exported getters and setters (`duel_api.cpp`)
+
+The engine's export table hands these small accessors to the manager, drawing and AI modules. Each reads or writes one duel-wide word or one field of a player record.
+
+| C++ name | Original | Purpose |
+|---|---:|---|
+| `GetTurnPlayer` / `GetPhase` / `GetTurnNumber` | `FUN_09f62600` / `FUN_09f6260c` / `FUN_09f62644` | Whose turn, the phase number, the turn counter (from 0). |
+| `IsMainPhase` | `FUN_09f62618` | True in phase 2 or 4 (Main 1 / Main 2). |
+| `IsGlobal7D478State3` / `GetGlobal7D47C` | `FUN_09f62650` / `FUN_09f62664` | Two duel-wide words whose meaning is not mapped yet. |
+| `SetGlobal77880` / `GetGlobal77880` | `FUN_09f62670` / `FUN_09f6267c` | Store/read `0x09F77880` (random seed or setup mode: not settled). |
+| `SetLocalPlayer` / `GetLocalPlayer` / `GetLocalOpponent` | `FUN_09f62688` / `FUN_09f62694` / `FUN_09f626a0` | The player shown at the bottom, and the other one. |
+| `IsLocalPlayer` / `IsLocalOpponent` | `FUN_09f626b0` / `FUN_09f626c4` | Compare a player with the local player / its opponent. |
+| `SetPlayerControlType` | `FUN_09f626dc` | Store a player's controller (the index is not masked, as in the original). |
+| `IsHumanControlled` / `IsCpuControlled` / `IsControlType2` / `IsPlayer0ControlType3` | `FUN_09f626f4` / `FUN_09f62714` / `FUN_09f62734` / `FUN_09f62754` | Test a player's controller (0, 1 = CPU, 2; player 0 for 3). |
+| `GetLifePoints` / `SetLifePoints` | `FUN_09f627b0` / `FUN_09f627d4` | A player's LP (record +0). |
+| `GetHandCount` / `GetDeckCount` / `GetGraveyardCount` / `GetExtraDeckCount` / `GetCount1C` | `FUN_09f6297c` / `FUN_09f629a0` / `FUN_09f629e8` / `FUN_09f629c4` / `FUN_09f62a0c` | Card counts at record +0x0C/+0x10/+0x14/+0x18/+0x1C (+0x1C probably banished). |
+| `GetListedCardId` | `FUN_09f627f8` | Card id of an entry in the 4-byte list at `0x09F7BC58`. |
+| `GetZoneCardId` / `GetZoneFaceUp` / `GetZoneDefense` / `GetZoneStateBit5` / `GetZoneLink` | `FUN_09f62a30` / `FUN_09f62ab8` / `FUN_09f62aec` / `FUN_09f62b20` / `FUN_09f62b58` | A zone's card id, +0x08 face up, +0x06 defence, bit 5 of +0x10, word +0x0C. |
+| `GetChainRecords` | `FUN_09f62c38` | Returns the address `0x09F781E0`. |
+
+Verified 2026-12-13 on the recorded duel `sessao_20261212_204023` (frames 0-7,800, with the mods it was recorded with): `TF_DECOMP_VERIFY=1 TF_DECOMP_VERIFY_ONLY=libduel_eng.` reported no mismatch, and the captures at every 1,000 frames were byte-identical with and without this file's swaps. Reached by that duel: 19 of the 32 (turn player, phase, turn number, LP get/set, the hand/deck/Graveyard/Extra Deck counts, listed card id, local player get/set/opponent, `IsLocalPlayer`, `IsHumanControlled`, `SetPlayerControlType`, `SetGlobal77880`, `GetZoneDefense`, `GetChainRecords`). Not reached yet: `IsMainPhase`, `IsGlobal7D478State3`, `GetGlobal7D47C`, `GetGlobal77880`, `IsLocalOpponent`, `IsCpuControlled`, `IsControlType2`, `IsPlayer0ControlType3`, `GetCount1C`, `GetZoneCardId`, `GetZoneFaceUp`, `GetZoneStateBit5`, `GetZoneLink`.
+
+Written from the EU generated code. The names were cross-checked against the US decompilation's export names (thiago-cipitelli/tagforce-decomp, GPL-3.0), used as a reference only: no code was taken from it.
+
 `duel_data.h` names the known parts of a field-card slot and leaves the rest as `unknownNN`. Effect entries are 8-byte linked-list nodes at `0x09F7C458`, indexed by 16-bit ids; 0 terminates the list. Extend the structures only when the generated code and observed duel state support the field's meaning.
 
 ## Coverage
