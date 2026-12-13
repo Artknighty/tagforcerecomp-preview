@@ -24,6 +24,12 @@ SwapReg reg_GetDuelRequestBuffer({"libduel_eng.GetDuelRequestBuffer", MODULE, of
 void swap_GetDuelPlayerRecords(SwapCtx &x) { x.ret(kDuelPlayerRecords); }
 SwapReg reg_GetDuelPlayerRecords({"libduel_eng.GetDuelPlayerRecords", MODULE, offsetOf(0x09F622C4), swap_GetDuelPlayerRecords, true});
 
+/* FUN_09f622dc(player): address of that player's 0x108-byte duel deck buffer. The original does not mask the index. */
+void swap_GetPlayerDuelDeckBuffer(SwapCtx &x) {
+    x.ret(kPlayerDuelDeckBuffers + x.arg(0) * kPlayerDuelDeckBufferStride);
+}
+SwapReg reg_GetPlayerDuelDeckBuffer({"libduel_eng.GetPlayerDuelDeckBuffer", MODULE, offsetOf(0x09F622DC), swap_GetPlayerDuelDeckBuffer, true});
+
 /* FUN_09f62600(): whose turn it is (0 or 1). */
 void swap_GetTurnPlayer(SwapCtx &x) { x.ret(x.at<uint32_t>(kDuelTurnPlayer)); }
 SwapReg reg_GetTurnPlayer({"libduel_eng.GetTurnPlayer", MODULE, offsetOf(0x09F62600), swap_GetTurnPlayer, true});
