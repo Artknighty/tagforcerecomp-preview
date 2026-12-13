@@ -75,6 +75,7 @@ constexpr uint32_t kLocalPlayer = 0x09F77884;             /* the player shown at
 constexpr uint32_t kPlayerControlTypes = 0x09F77888;      /* one word per player: 0 human, 1 CPU, 2 and 3 other controllers */
 constexpr uint32_t kChainRecords = 0x09F781E0;            /* start of the chain data, returned as an address */
 constexpr uint32_t kCardIdList = 0x09F7BC58;              /* 4-byte entries; low 13 bits of the first halfword are a card id */
+constexpr uint32_t kDuelRequestBuffer = 0x09F7E000;       /* command/request data shared with the duel networking path */
 constexpr int32_t kPhaseMain1 = 2, kPhaseMain2 = 4;
 /* Player-record offsets (from kDuelPlayerRecords). */
 constexpr uint32_t kRecordLifePoints = 0x00;
