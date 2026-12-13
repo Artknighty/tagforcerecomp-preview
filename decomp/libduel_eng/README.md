@@ -50,6 +50,7 @@ The engine's export table hands these small accessors to the manager, drawing an
 | `GetDuelPlayerRecords` | `FUN_09f622c4` | Returns the base address of the two duel player records. |
 | `GetPlayerDuelDeckBuffer` | `FUN_09f622dc` | Returns the selected player's `0x108`-byte duel deck buffer address; the original does not mask the player index. |
 | `GetDuelUnknown3830Value` | `FUN_09f623f4` | Reads a 16-bit entry from the array at `0x09F7D51C` using the argument as an index; the data's meaning is not mapped. |
+| `GetDuelSetupValue228` | `FUN_09f6240c` | Reads the 32-bit word at setup-data offset `0x228` (`0x09F77AA8`); its meaning is not mapped. |
 | `GetTurnPlayer` / `GetPhase` / `GetTurnNumber` | `FUN_09f62600` / `FUN_09f6260c` / `FUN_09f62644` | Whose turn, the phase number, the turn counter (from 0). |
 | `IsMainPhase` | `FUN_09f62618` | True in phase 2 or 4 (Main 1 / Main 2). |
 | `IsGlobal7D478State3` / `GetGlobal7D47C` | `FUN_09f62650` / `FUN_09f62664` | Two duel-wide words whose meaning is not mapped yet. |
@@ -69,6 +70,8 @@ Verified 2026-12-13 on the recorded duel `sessao_20261212_204023` (frames 0-7,80
 `GetDuelPlayerRecords` (`FUN_09f622c4`) was added later. Replaying that session did not call it, so this swap remains unverified.
 
 `GetPlayerDuelDeckBuffer` (`FUN_09f622dc`) was added later. A replay through frame 20,000 remained on the Normal Duel versus screen and did not call it, so this swap remains unverified.
+
+`GetDuelSetupValue228` (`FUN_09f6240c`) was added later and has not been reached by a runtime replay, so this swap remains unverified.
 
 `GetDuelUnknown3830Value` (`FUN_09f623f4`) was added later and has not been reached by a runtime replay, so this swap remains unverified.
 
