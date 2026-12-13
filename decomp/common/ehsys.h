@@ -287,6 +287,16 @@ constexpr uint32_t SetDrawOffset = 0xB56890DA;   /* (guess) (list, x, y) */
 constexpr uint32_t SetShadeMode = 0x5C1AEE8E;   /* (guess) (list, mode) */
 constexpr uint32_t SetFrontFace = 0xA36635DA;   /* (guess) (list, mode) */
 constexpr uint32_t SetFog = 0x917CC4D5;   /* (guess) (near in f12, far in f13, list, colour) */
+constexpr uint32_t ClearScreenList = 0x459B889D;   /* (guess) (list) returns the list */
+constexpr uint32_t SetAllocator = 0xEBD1986B;   /* (guess) (allocate function, free function) */
+constexpr uint32_t Matrix3Identity = 0x13A603EB;   /* (guess) (matrix) */
+constexpr uint32_t SetMatrix3 = 0xF48E70FB;   /* (guess) (list, matrix slot, matrix) */
+constexpr uint32_t SetUvOffset = 0x7B1755CF;   /* (guess) (u in f12, v in f13, list) */
+constexpr uint32_t SetUvScale = 0x3E24ACE1;   /* (guess) (u in f12, v in f13, list) */
+constexpr uint32_t SetColorMask = 0x11EBE80C;   /* (guess) (list, red, green, blue, alpha masks) */
+constexpr uint32_t SetStencilFunction = 0xF0243623;   /* (guess) (list, function, reference, mask) */
+constexpr uint32_t SetDepthBias = 0x890D2BD0;   /* (guess) (list, bias in f12) */
+constexpr uint32_t SetPerspectiveProjection = 0x8CA1052F;   /* (guess) (field of view, aspect, near, far in f12..f15) */
 }  // namespace nid
 
 

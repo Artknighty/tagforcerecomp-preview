@@ -128,6 +128,122 @@ static void swap_Begin3D(SwapCtx &x) {
 }
 static SwapReg reg_Begin3D({"libconv_machine.Begin3D", MODULE, fn::Begin3D, swap_Begin3D});
 
+struct GraphicsLightParameters {
+    uint32_t unknown0000;
+    uint32_t unknown0004;
+    uint32_t unknown0008;
+    uint32_t unknown000C;
+    float unknown0010;
+    float unknown0014;
+    float unknown0018;
+    uint8_t unknown001C[0x20];
+};
+static_assert(sizeof(GraphicsLightParameters) == 60, "graphics light parameter layout");
+static_assert(offsetof(GraphicsLightParameters, unknown0010) == 0x10,
+    "graphics light position offset");
+
+struct GraphicsMatrix3 {
+    float values[9];
+};
+static_assert(sizeof(GraphicsMatrix3) == 36, "3x3 graphics matrix layout");
+
+static void swap_InitGraphics(SwapCtx &x) {
+    uint32_t list = x.callNid(nid::BeginList, 0, 0);
+    list = x.callNid(nid::SetDrawOffset, list, 1808, 1912);
+    list = x.callNid(nid::SetViewport, list, 2048, 2048, 480, 272);
+    list = x.callNid(nid::SetDepthRange, list, 0xFFFF, 0);
+    list = x.callNid(nid::SetBlend, list, 0, 2, 3, 0, 0);
+    list = x.callNid(nid::EnableState, list, 4);
+    list = x.callNid(nid::SetScissor, list, 0, 0, 480, 272);
+    list = x.callNid(nid::EnableState, list, 2);
+    list = x.callNid(nid::AlphaFunc, list, 6, 0, 255);
+    list = x.callNid(nid::DisableState, list, 0);
+    list = x.callNid(nid::DepthFunc, list, 7);
+    list = x.callNid(nid::EnableState, list, 1);
+    list = x.callNid(nid::SetFrontFace, list, 1);
+    list = x.callNid(nid::EnableState, list, 5);
+    list = x.callNid(nid::DisableState, list, 9);
+    list = x.callNid(nid::SetShadeMode, list, 1);
+    list = x.callNid(nid::EnableState, list, 8);
+    list = x.callNid(nid::DisableState, list, 3);
+    list = x.callNid(nid::DisableState, list, 6);
+    list = x.callNid(nid::DisableState, list, 18);
+    list = x.callNid(nid::DisableState, list, 17);
+    list = x.callNid(nid::DisableState, list, 21);
+    list = x.callNid(nid::SetBlendColor, list, 0xFF0000FF);
+    list = x.callNid(nid::ClearScreenList, list);
+
+    x.callNid(nid::SetAllocator, x.addr(fn::AllocateModel), x.addr(fn::FreeModel));
+    x.callNid(nid::MemSet, kGraphicsLightB, 0, sizeof(GraphicsLightParameters));
+    GraphicsLightParameters &lightB = x.at<GraphicsLightParameters>(kGraphicsLightB);
+    lightB.unknown0004 = 0xFF000000;
+    lightB.unknown0008 = 0xFFFFFFFF;
+    lightB.unknown0010 = x.at<float>(here(x, 0x08F05878));
+    lightB.unknown0014 = x.at<float>(here(x, 0x08F0587C));
+    lightB.unknown0018 = x.at<float>(here(x, 0x08F05880));
+
+    x.callNid(nid::MemSet, kGraphicsLightA, 0, sizeof(GraphicsLightParameters));
+    GraphicsLightParameters &lightA = x.at<GraphicsLightParameters>(kGraphicsLightA);
+    lightA.unknown0004 = 0xFF000000;
+    lightA.unknown0008 = 0xFF404040;
+    lightA.unknown0010 = x.at<float>(here(x, 0x08F0586C));
+    lightA.unknown0014 = x.at<float>(here(x, 0x08F05870));
+    lightA.unknown0018 = x.at<float>(here(x, 0x08F05874));
+
+    list = x.callNid(nid::EnableLights, list);
+    list = x.callNid(nid::SetLightMode, list, 0);
+    list = x.callNid(nid::SetLightMode, list, 1);
+    list = x.callNid(nid::SetAmbientColour, list, 0xFF000000);
+    list = x.callNid(nid::SetColorMask, list, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = x.callNid(nid::SetStencilFunction, list, 7, 0xFFFFFFFF, 0xFFFFFFFF);
+
+    x.c->r[4] = list;
+    x.c->f[12].f = 10.0f;
+    list = x.callNidKeepRegs(nid::SetDepthBias);
+
+    x.c->r[4] = list;
+    x.c->f[12].f = 50.0f;
+    x.c->f[13].f = 100.0f;
+    x.c->r[5] = 0x00404040;
+    list = x.callNidKeepRegs(nid::SetFog);
+    list = x.callNid(nid::DisableState, list, 7);
+
+    x.callNid(nid::MatrixMode, 0);
+    x.callNidKeepRegs(nid::LoadIdentity);
+    x.c->f[12].f = 0.17453292f;
+    x.c->f[13].f = 1.7647059f;
+    x.c->f[14].f = 30.0f;
+    x.c->f[15].f = 300.0f;
+    x.callNidKeepRegs(nid::SetPerspectiveProjection);
+    x.callNid(nid::MatrixMode, 1);
+    x.callNidKeepRegs(nid::LoadIdentity);
+    x.callNid(nid::MatrixMode, 2);
+    x.callNidKeepRegs(nid::LoadIdentity);
+
+    list = x.callNid(nid::SetClearColor, list, 0xFF770000);
+    list = x.callNid(nid::SetClearStencil, list, 0);
+    list = x.callNid(nid::SetClearDepth, list, 1);
+    list = x.callNid(nid::SetTextureFilter, list, 1, 1);
+
+    x.c->r[4] = list;
+    x.c->f[12].f = 0.0f;
+    x.c->f[13].f = 0.0f;
+    list = x.callNidKeepRegs(nid::SetUvOffset);
+    x.c->r[4] = list;
+    x.c->f[12].f = 1.0f;
+    x.c->f[13].f = -1.0f;
+    list = x.callNidKeepRegs(nid::SetUvScale);
+    list = x.callNid(nid::EnableState, list, 9);
+
+    GuestStack stack(x, 112);
+    const uint32_t matrixAddress = stack.addr() + 16;
+    x.callNid(nid::Matrix3Identity, matrixAddress);
+    for (uint32_t slot = 0; slot < 8; ++slot)
+        list = x.callNid(nid::SetMatrix3, list, slot, matrixAddress);
+    x.ret(x.callNid(nid::EndList, list));
+}
+static SwapReg reg_InitGraphics({"libconv_machine.InitGraphics", MODULE, fn::InitGraphics, swap_InitGraphics});
+
 static void rotateCurrentMatrix(SwapCtx &x, uint32_t rotation, float angle) {
     x.c->f[12].f = angle;
     x.callNidKeepRegs(rotation);
