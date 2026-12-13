@@ -175,6 +175,7 @@ struct ConversionRuntimeState {
     uint32_t cardPictureCache;
     uint8_t unknown646C[4];
     uint32_t loadedModuleId;
+    uint8_t lidState;
 };
 static_assert(offsetof(ConversionRuntimeState, flowState) == 0x5F80, "runtime flow state offset");
 static_assert(offsetof(ConversionRuntimeState, termStep) == 0x5F84, "runtime teardown step offset");
@@ -186,6 +187,7 @@ static_assert(offsetof(ConversionRuntimeState, messageFlags) == 0x6462, "runtime
 static_assert(offsetof(ConversionRuntimeState, modelHeap) == 0x6464, "runtime model heap offset");
 static_assert(offsetof(ConversionRuntimeState, cardPictureCache) == 0x6468, "runtime picture cache offset");
 static_assert(offsetof(ConversionRuntimeState, loadedModuleId) == 0x6470, "runtime module id offset");
+static_assert(offsetof(ConversionRuntimeState, lidState) == 0x6474, "runtime lid state offset");
 
 constexpr uint32_t kPackResources = 0x08F0513C;
 constexpr uint32_t kPackResourceCount = 2;
