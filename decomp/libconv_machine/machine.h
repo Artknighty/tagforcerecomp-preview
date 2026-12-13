@@ -130,21 +130,30 @@ static_assert(offsetof(PackLoadState, flags) == 0xC70, "PackLoadState flags offs
 
 struct ConversionRuntimeState {
     uint8_t unknown0000[0x5F80];
-    uint32_t unknown5F80;
+    uint16_t flowState;
+    uint16_t unknown5F82;
     uint16_t termStep;
     uint8_t unknown5F86[0xCE];
     uint16_t currentCardId;
     uint8_t unknown6056[6];
     uint8_t nameFontWidth;
-    uint8_t unknown605D[0x407];
+    uint8_t unknown605D[3];
+    uint16_t messageCharacterCount;
+    uint16_t messageText[0x200];
+    uint8_t messageFlags;
+    uint8_t unknown6463;
     uint32_t modelHeap;
     uint32_t cardPictureCache;
     uint8_t unknown646C[4];
     uint32_t loadedModuleId;
 };
+static_assert(offsetof(ConversionRuntimeState, flowState) == 0x5F80, "runtime flow state offset");
 static_assert(offsetof(ConversionRuntimeState, termStep) == 0x5F84, "runtime teardown step offset");
 static_assert(offsetof(ConversionRuntimeState, currentCardId) == 0x6054, "runtime card id offset");
 static_assert(offsetof(ConversionRuntimeState, nameFontWidth) == 0x605C, "runtime font width offset");
+static_assert(offsetof(ConversionRuntimeState, messageCharacterCount) == 0x6060, "runtime message length offset");
+static_assert(offsetof(ConversionRuntimeState, messageText) == 0x6062, "runtime message text offset");
+static_assert(offsetof(ConversionRuntimeState, messageFlags) == 0x6462, "runtime message flags offset");
 static_assert(offsetof(ConversionRuntimeState, modelHeap) == 0x6464, "runtime model heap offset");
 static_assert(offsetof(ConversionRuntimeState, cardPictureCache) == 0x6468, "runtime picture cache offset");
 static_assert(offsetof(ConversionRuntimeState, loadedModuleId) == 0x6470, "runtime module id offset");
