@@ -31,3 +31,40 @@ static void swap_DrawHint(SwapCtx &x) {
     x.ret(ehsys::EndText(x));
 }
 static SwapReg reg_DrawHint({"libconv_machine.DrawHint", MODULE, fn::DrawHint, swap_DrawHint});
+
+static void swap_DrawBackground(SwapCtx &x) {
+    constexpr uint32_t kBackgroundTexture = 4097;
+    constexpr int32_t kTileWidth = 64;
+    constexpr int32_t kTileHeight = 256;
+    constexpr int32_t kTopTileCount = 7;
+    constexpr int32_t kSideTileWidth = 16;
+    constexpr int32_t kSideTileHeight = 64;
+    constexpr int32_t kBottomY = 256;
+
+    uint32_t list = x.arg(0);
+    const uint32_t texture = x.callLocal(fn::GetResource, kBackgroundTexture);
+    if (!texture) { x.ret(list); return; }
+
+    list = ehsys::BindTexture(x, list, texture);
+    list = ehsys::SetColor(x, list, 0xFFFFFFFF);
+    list = ehsys::SetTextureFilter(x, list, 0, 0);
+    list = ehsys::SetSpriteSize(x, list, kTileWidth, kTileHeight, kTileWidth, kTileHeight);
+    for (int32_t i = 0; i < kTopTileCount; ++i) {
+        const int32_t offset = i * kTileWidth;
+        list = ehsys::DrawSprite(x, list, offset, 0, 0, offset, 0, 0, 0);
+    }
+
+    const int32_t capX = kTopTileCount * kTileWidth;
+    list = ehsys::SetSpriteSize(x, list, 32, kTileHeight, 32, kTileHeight);
+    list = ehsys::DrawSprite(x, list, capX, 0, 0, capX, 0, 0, 0);
+    list = ehsys::SetSpriteSize(x, list, kSideTileWidth, kSideTileHeight,
+        kSideTileWidth, kSideTileHeight);
+    for (int32_t i = 0; i < 4; ++i) {
+        const int32_t offset = (i + 1) * kTileWidth;
+        const int32_t sourceY = i * kTileWidth;
+        list = ehsys::DrawSprite(x, list, 256 - offset, kBottomY, 0, 480, sourceY, 0, 3);
+        list = ehsys::DrawSprite(x, list, 512 - offset, kBottomY, 0, 496, sourceY, 0, 3);
+    }
+    x.ret(list);
+}
+static SwapReg reg_DrawBackground({"libconv_machine.DrawBackground", MODULE, fn::DrawBackground, swap_DrawBackground});
