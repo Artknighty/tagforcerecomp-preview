@@ -132,7 +132,7 @@ static void swap_GetModel(SwapCtx &x) {
         kResource20Count, sizeof(Resource20));
     if (index < 0) { x.ret(0); return; }
     Resource20 &resource = x.at<Resource20>(here(x, kResources20) + sizeof(Resource20) * (uint32_t)index);
-    if (resource.model) { x.ret(id); return; }
+    if (resource.model) { x.ret(resource.model); return; }
     if (!(id & 0x1000)) { x.ret(0); return; }
 
     const uint32_t archive = x.callLocal(fn::GetPackResource, 2);
