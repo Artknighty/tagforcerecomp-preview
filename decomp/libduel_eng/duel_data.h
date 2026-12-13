@@ -65,6 +65,26 @@ constexpr uint32_t kCursorCounter = 0x09F7E008, kCursorList = 0x09F7E00C;
 constexpr uint32_t kMonsterZoneBytes = 5 * kFieldCardSlotStride;   /* the five monster slots of one player */
 constexpr uint32_t kPlayer1FieldCardSlots = kFieldCardSlots + kPlayerRecordStride;
 
+/* Duel-wide state read by the engine's exported getters (duel_api.cpp). */
+constexpr uint32_t kDuelTurnPlayer = kDuelGlobal7D460;    /* 0 or 1: whose turn it is */
+constexpr uint32_t kDuelPhase = kDuelGlobal7D46C;         /* 1 Standby, 2 Main 1, 3 Battle, 4 Main 2, 5 End */
+constexpr uint32_t kDuelTurnNumber = 0x09F7D464;          /* counts from 0 */
+constexpr uint32_t kDuelGlobal7D478 = 0x09F7D478, kDuelGlobal7D47C = 0x09F7D47C;
+constexpr uint32_t kDuelGlobal77880 = 0x09F77880;         /* set before the duel; meaning not settled (random seed or setup mode) */
+constexpr uint32_t kLocalPlayer = 0x09F77884;             /* the player shown at the bottom (the human) */
+constexpr uint32_t kPlayerControlTypes = 0x09F77888;      /* one word per player: 0 human, 1 CPU, 2 and 3 other controllers */
+constexpr uint32_t kChainRecords = 0x09F781E0;            /* start of the chain data, returned as an address */
+constexpr uint32_t kCardIdList = 0x09F7BC58;              /* 4-byte entries; low 13 bits of the first halfword are a card id */
+constexpr int32_t kPhaseMain1 = 2, kPhaseMain2 = 4;
+/* Player-record offsets (from kDuelPlayerRecords). */
+constexpr uint32_t kRecordLifePoints = 0x00;
+constexpr uint32_t kRecordHandCount = 0x0C, kRecordDeckCount = 0x10, kRecordGraveyardCount = 0x14;
+constexpr uint32_t kRecordExtraDeckCount = 0x18, kRecordCount1C = 0x1C;   /* 0x1C is probably the banished count */
+/* Field-card slot offsets used by the getters: +0x06 defence position, +0x08 face up, +0x0C a linked word, +0x10 state flags. */
+constexpr uint32_t kSlotDefense = 0x06, kSlotFaceUp = 0x08, kSlotLink = 0x0C, kSlotStateFlags = 0x10;
+
+inline uint32_t playerRecord(uint32_t player) { return kDuelPlayerRecords + (player & 1u) * kPlayerRecordStride; }
+
 namespace fn {
 constexpr uint32_t CopyBytes = offsetOf(0x09F62E50);
 constexpr uint32_t ReadCardSlotFlag9 = offsetOf(0x09F49CA0);
