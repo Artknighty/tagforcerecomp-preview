@@ -168,6 +168,8 @@ void gfx_paint(HDC dc, const uint32_t *pix, int sw, int sh, int cw, int ch) {
 /* ---- the options as choices, for the in-game Graphics screen (gfx_options.h) ---- */
 #include "gfx_options.h"
 #include "hdfont.h"
+#include "button_icons.h"
+#include "lang.h"
 void ge_set_res(int n);
 void ge_set_texscale(void);
 void display_request_renderer(int r);
@@ -178,7 +180,7 @@ bool mods_enabled(int i);
 bool mods_enabled_has_file(const char *relative);
 
 namespace {
-struct OptionInfo { const char *label; const char *help; int count; const char *names[6]; const int *values; };   /* values: what each choice stores (null = the index itself) */
+struct OptionInfo { const char *label; const char *help; int count; const char *names[7]; const int *values; };   /* values: what each choice stores (null = the index itself) */
 const int kResValues[6] = {1, 3, 4, 6, 8, 0};   /* resolucao: fator interno (0 = do monitor; ver gfx.h) */
 const OptionInfo kOptions[GFXOPT_COUNT] = {
     {"Renderer", "Software uses the CPU. Direct3D 11 and Vulkan use the GPU.", 3, {"Software", "Direct3D 11", "Vulkan"}, nullptr},
@@ -188,7 +190,19 @@ const OptionInfo kOptions[GFXOPT_COUNT] = {
     {"Synchronization", "Default avoids tearing. VSync waits for the monitor.", 3, {"Default", "VSync", "Lowest latency"}, nullptr},
     {"Filter", "How the 480 x 272 image is scaled to the window.", 3, {"Sharp pixels", "Smoothed", "Bilinear"}, nullptr},
     {"Aspect ratio", "Proportion of the image: original 16:9, stretched or 4:3.", 3, {"16:9", "Stretch", "4:3"}, nullptr},
+    {"Button icons", "Controller prompts: PlayStation, Xbox, Nintendo or keyboard keycaps.", 4, {"PlayStation", "Xbox", "Nintendo", "Keyboard"}, nullptr},
 };
+const OptionInfo kOptionsPt[GFXOPT_COUNT] = {
+    {"Renderizador", "Software usa a CPU. Direct3D 11 e Vulkan usam a GPU.", 3, {"Software", "Direct3D 11", "Vulkan"}, nullptr},
+    {"Resolu\xE7\xE3o", "Resolu\xE7\xE3o da tela. 2560x1440 e 3840x2160 pedem GPU.", 6, {"480x272", "1280x720", "1920x1080", "2560x1440", "3840x2160", "Monitor"}, kResValues},
+    {"Texturas", "Original \xE9 o visual do PSP. Enhanced \xE9 o pacote com IA.", 2, {"Original", "Enhanced"}, nullptr},
+    {"Taxa de quadros", "60/120 FPS v\xEAm dos 30 originais (GPU). 120 requer 120 Hz.", 3, {"30 FPS", "60 FPS", "120 FPS"}, nullptr},
+    {"Sincroniza\xE7\xE3o", "Padr\xE3o evita rasgos. VSync espera o monitor.", 3, {"Padr\xE3o", "VSync", "Menor lat\xEAncia"}, nullptr},
+    {"Filtro", "Como a imagem 480 x 272 \xE9 ampliada para a janela.", 3, {"Pixels n\xEDtidos", "Suavizado", "Bilinear"}, nullptr},
+    {"Propor\xE7\xE3o", "Propor\xE7\xE3o da imagem: original 16:9, esticada ou 4:3.", 3, {"16:9", "Esticada", "4:3"}, nullptr},
+    {"\xCD" "cones dos bot\xF5" "es", "Prompts: PlayStation, Xbox, Nintendo ou teclado.", 4, {"PlayStation", "Xbox", "Nintendo", "Teclado"}, nullptr},
+};
+const OptionInfo &option_info(int option) { return lang_get() == 1 ? kOptionsPt[option] : kOptions[option]; }
 int &stored(int option, int &scratch) {   /* the int field of g_gfx behind an option (integer is a bool: goes through scratch) */
     switch (option) {
     case GFXOPT_RENDERER: return g_gfx.renderer;
@@ -197,17 +211,20 @@ int &stored(int option, int &scratch) {   /* the int field of g_gfx behind an op
     case GFXOPT_SYNC: return g_gfx.sync;
     case GFXOPT_FILTER: return g_gfx.filter;
     case GFXOPT_ASPECT: return g_gfx.aspect;
+    case GFXOPT_BUTTON_ICONS: scratch = button_icons_theme(); return scratch;
     default: scratch = 0; return scratch;
     }
 }
 }  // namespace
 
-const char *gfx_option_help(int option) { return option >= 0 && option < GFXOPT_COUNT ? kOptions[option].help : ""; }
-const char *gfx_option_label(int option) { return option >= 0 && option < GFXOPT_COUNT ? kOptions[option].label : ""; }
-int gfx_option_choice_count(int option) { return option >= 0 && option < GFXOPT_COUNT ? kOptions[option].count : 0; }
+const char *gfx_option_help(int option) { return option >= 0 && option < GFXOPT_COUNT ? option_info(option).help : ""; }
+const char *gfx_option_label(int option) { return option >= 0 && option < GFXOPT_COUNT ? option_info(option).label : ""; }
+int gfx_option_choice_count(int option) { return option >= 0 && option < GFXOPT_COUNT ? option_info(option).count : 0; }
 const char *gfx_option_choice_name(int option, int choice) {
-    if (option < 0 || option >= GFXOPT_COUNT || choice < 0 || choice >= kOptions[option].count) return "";
-    return kOptions[option].names[choice];
+    if (option < 0 || option >= GFXOPT_COUNT) return "";
+    const OptionInfo &o = option_info(option);
+    if (choice < 0 || choice >= o.count) return "";
+    return o.names[choice];
 }
 namespace {
 int g_rawPsp = -1;        /* same idea, for gfx_raw_psp() */
@@ -261,5 +278,6 @@ void gfx_option_set(int option, int choice) {
     case GFXOPT_SYNC: g_gfx.sync = value; gfx_save(); break;
     case GFXOPT_FILTER: g_gfx.filter = value; gfx_save(); break;
     case GFXOPT_ASPECT: g_gfx.aspect = value; gfx_save(); break;
+    case GFXOPT_BUTTON_ICONS: button_icons_set_theme(value); ge_set_texscale(); break;   /* the GPU forgets its textures: glyphs are redrawn at the next draw */
     }
 }

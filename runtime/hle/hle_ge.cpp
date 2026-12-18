@@ -15,6 +15,7 @@ extern "C" { extern uint32_t g_trace[1024]; extern uint32_t g_trace_i; }
 #include "gfx.h"
 #include "imgio.h"
 #include "texrepl.h"
+#include "button_icons.h"
 #include "hdfont.h"
 #include "gameid.h"
 #include <limits.h>
@@ -1146,6 +1147,14 @@ static int repl_get(uint32_t dh, int ow, int oh, std::shared_ptr<TexReplImg> &ri
 }
 static uint32_t gpu_tex_create_ev(int w, int h, const uint32_t *px, bool mips, uint64_t *bytes, const uint32_t *chain = nullptr);
 static uint32_t hd_create(const TexReplImg &ri, uint64_t *bytes);
+static std::shared_ptr<TexReplImg> icon_variant(uint32_t dh, const std::shared_ptr<TexReplImg> &src) {
+    if (!src || !button_icons_sheet(dh) || src->px.empty()) return src;
+    auto out = std::make_shared<TexReplImg>(*src);
+    out->bc.clear(); out->levels = 0;
+    button_icons_apply(out->w, out->h, out->px.data(), dh);
+    texrepl_make_mips(*out);
+    return out;
+}
 static uint32_t hd_get(uint32_t dh, uint32_t tcol, int akind, const TexReplImg &ri) {   /* textura HD compartilhada (cria se preciso); 0 = sem memoria */
     extern uint64_t display_frames(void);
     const uint64_t k = hd_key(dh, tcol, akind);
@@ -1160,6 +1169,7 @@ static void repl_poll(GTEnt &e, int ow, int oh, bool wait) {
     if (fr < e.retry) return;
     std::shared_ptr<TexReplImg> ri; int st = e.akind == 1 ? texrepl_upscale_take(e.dh, ri) : repl_get(e.dh, ow, oh, ri, e.tcol, wait);
     if (st == 2) {
+        ri = icon_variant(e.dh, ri);   /* redraw the button glyphs at the final (HD) size: vector, not a blurred upscale */
         const uint32_t nid = hd_get(e.dh, e.tcol, e.akind, *ri);
         if (nid) { tex_drop(e.id, e.bytes); e.id = nid; e.bytes = 0; e.awaiting = false; repl_wait_note(e, fr); }
         else e.retry = fr + 120;   /* sem memoria agora: a original segue e tenta de novo em 2 s (a imagem sera relida) */
@@ -1198,7 +1208,7 @@ static uint32_t gpu_tex_bind(bool rtt) {   /* handle da textura do estado atual 
       } }
     /* texturas substitutas / despejo: o hash dos dados identifica a textura (nao vale para render-to-texture na VRAM) */
     uint32_t dh = 0; bool repl = false, awaiting = false; std::shared_ptr<TexReplImg> ri;
-    if (n && R.tp && !(R.taddr >= 0x04000000u && R.taddr < 0x04200000u) && (texrepl_active() || texrepl_dumping() || gfx_texscale() > 1)) {
+    if (n && R.tp && !(R.taddr >= 0x04000000u && R.taddr < 0x04200000u) && (texrepl_active() || texrepl_dumping() || gfx_texscale() > 1 || button_icons_theme() != BUTTON_ICONS_PLAYSTATION)) {
         dh = texrepl_hash(R.tp, n); repl = true;
     }
     uint32_t id = 0, tcol = 0xffffffffu; uint64_t nbytes = 0, retry = 0;
@@ -1207,11 +1217,23 @@ static uint32_t gpu_tex_bind(bool rtt) {   /* handle da textura do estado atual 
         if (texrepl_ambiguous(dh)) tcol = texrepl_color(px, (size_t)R.tw * R.th);   /* varias cores por paleta: escolhe pela cor da textura original */
         int st = repl_get(dh, (int)R.tw, (int)R.th, ri, tcol, rtt, true);
         texrepl_dump(dh, (int)R.tw, (int)R.th, R.tpsm, R.taddr, px, st != 0);
-        if (st == 2) { id = hd_get(dh, tcol, 0, *ri); if (!id) { awaiting = true; retry = display_frames() + 120; } } else awaiting = st == 1;
+        if (st == 2) { ri = icon_variant(dh, ri); id = hd_get(dh, tcol, 0, *ri); if (!id) { awaiting = true; retry = display_frames() + 120; } } else awaiting = st == 1;
+    }
+    std::vector<uint32_t> ov; const uint32_t *opx = px;   /* original pixels with the selected button-icon layout drawn on top */
+    if (dh && button_icons_target(dh)) {
+        ov.assign(px, px + (size_t)R.tw * R.th);
+        button_icons_apply((int)R.tw, (int)R.th, ov.data(), dh);
+        opx = ov.data();
     }
     int akind = 0;
-    if (!id && !awaiting && repl && gfx_texscale() > 1 && R.tw * R.th <= 65536) { texrepl_upscale_request(dh, (int)R.tw, (int)R.th, px, gfx_texscale()); awaiting = true; akind = 1; }   /* sem substituta: amplia em segundo plano */
-    if (!id) id = gpu_tex_create_ev((int)R.tw, (int)R.th, px, false, &nbytes);
+    const bool iconSheet = dh && button_icons_target(dh) && button_icons_theme() != BUTTON_ICONS_PLAYSTATION;
+    const int texScale = iconSheet ? std::max(gfx_texscale(), 4) : gfx_texscale();   /* button sheets get at least 4x so the vector glyphs are crisp */
+    if (!id && !awaiting && repl && texScale > 1 && R.tw * R.th <= 65536) {
+        /* The icon overlay is drawn AFTER the upscale (repl_poll -> icon_variant), so the glyphs are rasterized at texScale x instead of scaled up from pixels. */
+        texrepl_upscale_request(dh, (int)R.tw, (int)R.th, iconSheet ? px : opx, texScale);
+        awaiting = true; akind = 1;
+    }   /* sem substituta: amplia em segundo plano */
+    if (!id) id = gpu_tex_create_ev((int)R.tw, (int)R.th, opx, false, &nbytes);
     if (!id) return 0;
     if (e) tex_drop(e->id, e->bytes);
     GTEnt ne = {id, h, stamp, display_frames()}; ne.dh = dh; ne.awaiting = awaiting; ne.akind = akind; ne.bytes = nbytes; ne.retry = retry; ne.tcol = tcol; ne.asked = awaiting ? display_frames() : 0; if (ri && !awaiting) g_rw_n++; g_gtex[k] = ne;   /* pronta na hora: espera 0 */
@@ -1446,6 +1468,13 @@ static void hd_preupload(void) {
     while (sent < (4u << 20) && texrepl_take_preupload(&h, img)) {
         const uint64_t k = hd_key(h, 0xffffffffu, 0);
         if (g_hd.count(k)) continue;
+        if (button_icons_sheet(h) && img->w < 256) continue;   /* the pack only has the original-size sheet: let the demand path build the 4x vector sheet */
+        if (button_icons_sheet(h) && !img->bc.empty()) continue;   /* keep RGBA for the overlay; the demand path loads the PNG */
+        if (button_icons_sheet(h)) {
+            img = std::make_shared<TexReplImg>(*img);
+            button_icons_apply(img->w, img->h, img->px.data(), h);
+            texrepl_make_mips(*img);
+        }
         const uint64_t b = img->bc.empty() ? (uint64_t)img->w * img->h * 4 * 4 / 3 : (uint64_t)img->bc.size();
         if (g_tex_bytes + b > g_tex_budget / 10 * 9) return;
         uint64_t nb = 0; const uint32_t id = hd_create(*img, &nb);

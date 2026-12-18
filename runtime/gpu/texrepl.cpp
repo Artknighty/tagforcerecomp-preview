@@ -5,6 +5,7 @@
 #include "xxh.h"
 #include "imgio.h"
 #include "bc7.h"
+#include "button_icons.h"
 #include "mods.h"
 #include "util.h"
 #include <windows.h>
@@ -112,9 +113,10 @@ static void disk_write(const std::wstring &cf, const TexReplImg &img) {
 }
 static bool bc_fits(int w, int h) { return g_bc_on && !(w & 3) && !(h & 3) && (uint64_t)w * h >= 128 * 128; }   /* pequenas decodificam rapido: nao vale o disco */
 static void build_mips(TexReplImg &img);
-/* le a textura: BC7 do cache em disco, ou o PNG (RGBA + mipmaps). *todo = vale comprimir esta (ainda nao esta no cache) */
-static bool load_tex(const std::wstring &png, TexReplImg &img, bool *todo) {
-    *todo = false; std::wstring cf; const bool can = g_bc_on && disk_key(png, cf);
+/* le a textura: BC7 do cache em disco, ou o PNG (RGBA + mipmaps). *todo = vale comprimir esta (ainda nao esta no cache).
+ * use_bc=false keeps the RGBA pixels of the button-icon sheets so the runtime glyph overlay can redraw them. */
+static bool load_tex(const std::wstring &png, TexReplImg &img, bool *todo, bool use_bc = true) {
+    *todo = false; std::wstring cf; const bool can = use_bc && g_bc_on && disk_key(png, cf);
     if (can && disk_read(cf, img)) return true;
     if (!img_load(to_utf8(png).c_str(), &img.w, &img.h, img.px)) return false;
     img.sig = texrepl_color(img.px.data(), img.px.size());
@@ -151,10 +153,11 @@ static void disk_trim(void) {   /* mantem o cache dentro do limite (apaga os mai
     g_disk_bytes = (LONG64)total;
 }
 static bool choose(Job &j, std::shared_ptr<TexReplImg> &o, bool *todo) {   /* j.path = PNG escolhido */
+    const bool use_bc = !button_icons_sheet(j.hash);
     std::vector<std::shared_ptr<TexReplImg>> imgs(j.cands.size()); std::vector<char> td(j.cands.size(), 0); int best = 0; long long bd = -1;
     for (size_t i = 0; i < j.cands.size(); i++) {
         uint32_t sig; EnterCriticalSection(&g_sigcs); auto it = g_sig.find(j.cands[i]); bool have = it != g_sig.end(); if (have) sig = it->second; LeaveCriticalSection(&g_sigcs);
-        if (!have) { imgs[i] = std::make_shared<TexReplImg>(); bool t = false; if (!load_tex(j.cands[i], *imgs[i], &t)) { imgs[i].reset(); EnterCriticalSection(&g_sigcs); g_sig[j.cands[i]] = 0xffffffffu; LeaveCriticalSection(&g_sigcs); continue; } td[i] = t; sig = imgs[i]->sig; EnterCriticalSection(&g_sigcs); g_sig[j.cands[i]] = sig; LeaveCriticalSection(&g_sigcs); }
+        if (!have) { imgs[i] = std::make_shared<TexReplImg>(); bool t = false; if (!load_tex(j.cands[i], *imgs[i], &t, use_bc)) { imgs[i].reset(); EnterCriticalSection(&g_sigcs); g_sig[j.cands[i]] = 0xffffffffu; LeaveCriticalSection(&g_sigcs); continue; } td[i] = t; sig = imgs[i]->sig; EnterCriticalSection(&g_sigcs); g_sig[j.cands[i]] = sig; LeaveCriticalSection(&g_sigcs); }
         if (sig == 0xffffffffu || j.target == 0xffffffffu) { if (bd < 0 && i == 0) best = 0; continue; }
         /* palette variants differ in hue, while the HD PNGs are brighter than the PSP texture: compare the colour ratios first, brightness only as a small tie-breaker */
         const double sr = sig & 255, sg = (sig >> 8) & 255, sb = (sig >> 16) & 255, tr = j.target & 255, tg = (j.target >> 8) & 255, tb = (j.target >> 16) & 255;
@@ -163,7 +166,7 @@ static bool choose(Job &j, std::shared_ptr<TexReplImg> &o, bool *todo) {   /* j.
         const double dl = (ss - ts) / 765.0;
         long long d = (long long)((cr * cr + cg * cg + cb * cb) * 1e6 + dl * dl * 1e3); if (bd < 0 || d < bd) { bd = d; best = (int)i; }
     }
-    if (!imgs[best]) { imgs[best] = std::make_shared<TexReplImg>(); bool t = false; if (!load_tex(j.cands[best], *imgs[best], &t)) return false; td[best] = t; }
+    if (!imgs[best]) { imgs[best] = std::make_shared<TexReplImg>(); bool t = false; if (!load_tex(j.cands[best], *imgs[best], &t, use_bc)) return false; td[best] = t; }
     o = imgs[best]; *todo = td[best] != 0; j.path = j.cands[best]; return true;
 }
 /* Scale2x (EPX): cada pixel vira 2x2; os cantos tomam a cor do vizinho quando dois vizinhos adjacentes sao iguais entre si e diferentes dos outros.
@@ -256,12 +259,12 @@ static DWORD WINAPI loader(LPVOID) {
             LeaveCriticalSection(&g_cs);
             auto img = std::make_shared<TexReplImg>(); bool ok, todo = false;
             if (j.kind == 3) {
-                if (load_tex(j.path, *img, &todo)) { EnterCriticalSection(&g_cs); if (gen == g_gen && !g_ram.count(j.hash)) { ram_put(j.hash, img, j.path, 0); g_prefetched++; if (!g_amb.count(j.hash)) g_pre_ready.push_back(j.hash); if (todo) queue_compress(j.hash, j.path, img); } LeaveCriticalSection(&g_cs); }
+                if (load_tex(j.path, *img, &todo, !button_icons_sheet(j.hash))) { EnterCriticalSection(&g_cs); if (gen == g_gen && !g_ram.count(j.hash)) { ram_put(j.hash, img, j.path, 0); g_prefetched++; if (!g_amb.count(j.hash)) g_pre_ready.push_back(j.hash); if (todo) queue_compress(j.hash, j.path, img); } LeaveCriticalSection(&g_cs); }
                 continue;
             }
             if (j.kind == 1) { ok = scale2x(j, *img); EnterCriticalSection(&g_cs); if (gen != g_gen) { LeaveCriticalSection(&g_cs); continue; } Res &r = g_up[j.hash]; r.state = ok ? S_READY : S_FAILED; r.ask = GetTickCount64(); if (ok) r.img = img; LeaveCriticalSection(&g_cs); continue; }
             uint64_t t0 = GetTickCount64();
-            ok = j.kind == 2 ? choose(j, img, &todo) : load_tex(j.path, *img, &todo);
+            ok = j.kind == 2 ? choose(j, img, &todo) : load_tex(j.path, *img, &todo, !button_icons_sheet(j.hash));
             uint64_t t1 = GetTickCount64();
             { static const bool tr = getenv("TF_TEX_TRACE") != nullptr; if (tr && ok) fprintf(stderr, "[texrepl] hash %08x kind %d (%zu candidatos, alvo %08x) -> %ls%s\n", j.hash, j.kind, j.cands.size(), j.target, j.path.c_str(), img->bc.empty() ? "" : " (BC7)"); }   /* qual PNG foi usado */
             if (t1 - t0 > 2000) fprintf(stderr, "[texturas] leitura lenta (%llu ms): %ls\n", (unsigned long long)(t1 - t0), j.path.c_str());
