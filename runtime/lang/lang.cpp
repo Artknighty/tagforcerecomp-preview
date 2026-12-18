@@ -119,8 +119,24 @@ void lang_init(void) {
     const std::wstring root = lang_root();
     /* a pasta de traducao e criada sozinha ao lado do executavel (so a padrao: TF_LANG_DIR e do teste/jogador) */
     if (!lexists(root) && !_wgetenv(L"TF_LANG_DIR")) {
-        if (CreateDirectoryW(root.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS)
+        if (CreateDirectoryW(root.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS) {
+            /* nota explicativa (o leitor ignora leia-me/readme) */
+            const std::wstring note = root + L"\\LEIA-ME.txt";
+            if (FILE *f = _wfopen(note.c_str(), L"wb")) {
+                fputs("Pasta da traducao Portugues (BR) do Tag Force Recomp.\r\n\r\n"
+                      "Coloque aqui os arquivos da traducao mantendo a mesma estrutura da ISO\r\n"
+                      "(ex.: PSP_GAME/USRDIR/database/charalist.ehp) ou a estrutura relativa a USRDIR\r\n"
+                      "(ex.: database/charalist.ehp). O jogo le esta pasta sozinho quando voce escolhe\r\n"
+                      "Portugues (BR) em Menu Inicial > Idioma (ou [graficos] idioma=1 no tagforce_recomp.ini).\r\n\r\n"
+                      "---\r\n\r\n"
+                      "PT-BR translation folder. Put the translation files here, keeping the ISO layout\r\n"
+                      "(PSP_GAME/USRDIR/...) or a path relative to USRDIR (e.g. database/charalist.ehp).\r\n"
+                      "The game reads this folder by itself when Portugues (BR) is selected in\r\n"
+                      "Main Menu > Language (or [graficos] idioma=1 in tagforce_recomp.ini).\r\n", f);
+                fclose(f);
+            }
             fprintf(stderr, "[idioma] pasta de traducao criada: %ls (coloque os arquivos da traducao PT-BR aqui)\n", root.c_str());
+        }
     }
     if (lang_get() != 1) return;
     if (!lexists(root)) {
