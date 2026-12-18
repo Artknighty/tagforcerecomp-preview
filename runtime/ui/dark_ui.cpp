@@ -6,9 +6,15 @@
 #include <algorithm>
 #include <map>
 #include <mutex>
+#include <string>
 #include <vector>
 
 namespace dark {
+static TextTranslator g_translator = nullptr;
+static std::wstring g_font_face = L"Segoe UI";
+void set_translator(TextTranslator fn) { g_translator = fn; }
+void set_font_face(const wchar_t *face) { g_font_face = face ? face : L"Segoe UI"; }
+const wchar_t *tr(const wchar_t *s) { return g_translator && s ? g_translator(s) : s; }
 HBRUSH brush(COLORREF c) {
     static std::mutex mu; std::lock_guard<std::mutex> lk(mu);   /* (os paineis dos mods desenham numa thread propria) */
     static std::map<COLORREF, HBRUSH> m;
@@ -153,7 +159,7 @@ int tf_msgbox(HWND owner, const wchar_t *text, const wchar_t *title, UINT flags)
     { HDC sdc = GetDC(nullptr); b.dpi = GetDeviceCaps(sdc, LOGPIXELSX); ReleaseDC(nullptr, sdc); }
     if (owner) { typedef UINT (WINAPI *GetDpi)(HWND); static GetDpi gd = (GetDpi)(void *)GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"); if (gd && gd(owner)) b.dpi = (int)gd(owner); }
     if (b.dpi < 96) b.dpi = 96;
-    b.font = CreateFontW(-S(&b, 15), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
+    b.font = CreateFontW(-S(&b, 15), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, dark::g_font_face.c_str());
     LPCWSTR ic = nullptr;   /* icones do sistema: 32513 erro, 32514 pergunta, 32515 aviso, 32516 informacao */
     switch (flags & MB_ICONMASK) {
     case MB_ICONERROR: ic = MAKEINTRESOURCEW(32513); break; case MB_ICONWARNING: ic = MAKEINTRESOURCEW(32515); break;
@@ -163,9 +169,9 @@ int tf_msgbox(HWND owner, const wchar_t *text, const wchar_t *title, UINT flags)
     /* botoes */
     std::vector<const wchar_t *> labels;
     switch (flags & MB_TYPEMASK) {
-    case MB_YESNO: labels = {L"Yes", L"No"}; b.ids = {IDYES, IDNO}; b.cancel = 1; break;
-    case MB_OKCANCEL: labels = {L"OK", L"Cancel"}; b.ids = {IDOK, IDCANCEL}; b.cancel = 1; break;
-    default: labels = {L"OK"}; b.ids = {IDOK}; b.cancel = 0; break;
+    case MB_YESNO: labels = {dark::tr(L"Yes"), dark::tr(L"No")}; b.ids = {IDYES, IDNO}; b.cancel = 1; break;
+    case MB_OKCANCEL: labels = {dark::tr(L"OK"), dark::tr(L"Cancel")}; b.ids = {IDOK, IDCANCEL}; b.cancel = 1; break;
+    default: labels = {dark::tr(L"OK")}; b.ids = {IDOK}; b.cancel = 0; break;
     }
     b.def = ((flags & MB_DEFMASK) == MB_DEFBUTTON2 && b.ids.size() > 1) ? 1 : 0;
     /* medidas */

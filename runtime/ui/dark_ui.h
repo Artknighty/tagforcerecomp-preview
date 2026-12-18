@@ -25,6 +25,11 @@ void accent_line(HDC dc, int x0, int x1, int y, int h);       /* filete dourado 
 /* botao BS_OWNERDRAW: fundo arredondado; primary = dourado (botao padrao); scale = pixels por 96 dpi * 1000;
  * around = cor atras do botao (cantos) */
 void draw_button(const DRAWITEMSTRUCT *d, bool primary, HFONT font, int scale = 1000, COLORREF around = BG);
+/* Optional translator for the message-box buttons, set by the launcher so tf_msgbox follows its UI language. */
+typedef const wchar_t *(*TextTranslator)(const wchar_t *);
+void set_translator(TextTranslator fn);
+void set_font_face(const wchar_t *face);
+const wchar_t *tr(const wchar_t *s);
 }
 
 /* Caixa de mensagem escura e modal (mesmos flags da MessageBox: MB_OK, MB_OKCANCEL, MB_YESNO, MB_ICON*, MB_DEFBUTTON2) e

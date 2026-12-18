@@ -202,7 +202,8 @@ static void swap_DrawListLabel(SwapCtx &x) {
     x.callNid(nid::SetFontSize, 15, 15);
     x.callNid(nid::SetTextColor, itemColor(x, kTitleList, item));
     x.callNid(nid::SetUiFlag4, 1);
-    if (item == kGraphics) { x.ret(drawAscii(x, list, (int32_t)rowX + 8, (int32_t)rowY + 4, (int32_t)rowWidth - 16, "Graphics", true)); return; }
+    if (item == kGraphics) { x.ret(drawAscii(x, list, (int32_t)rowX + 8, (int32_t)rowY + 4, (int32_t)rowWidth - 16, lang_get() == 1 ? "Gr\xE1" "ficos" : "Graphics", true)); return; }
+    if (item == kLanguageSettings && lang_get() == 1) { x.ret(drawAscii(x, list, (int32_t)rowX + 8, (int32_t)rowY + 4, (int32_t)rowWidth - 16, "Idioma", true)); return; }
     x.ret(x.callLocal(fn::DrawMessageText, list, rowX + 8, rowY + 4, rowWidth - 16, 0, message, 3));
 }
 static SwapReg reg_DrawListLabel({"libtitle.DrawListLabel", MODULE, off(0x08efd538), swap_DrawListLabel});

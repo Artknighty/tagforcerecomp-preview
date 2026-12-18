@@ -628,7 +628,7 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
         ehsys::SetFontSize(x, 22, 22);
         ehsys::SetTextColor(x, 0xFF00E8FFu);
         ehsys::SetUiFlag4(x, true);
-        list = drawAscii(x, list, 0, 6, 480, "GRAPHICS", true);
+        list = drawAscii(x, list, 0, 6, 480, lang_get() == 1 ? "GR\xC1" "FICOS" : "GRAPHICS", true);
     }
     constexpr int16_t boxX = 40, boxY = 36, boxWidth = 400;
     constexpr int32_t labelWidth = 220, valueLeft = 256, valueWidth = 104, arrowLeft = 244, arrowSpacing = 128;
@@ -643,7 +643,7 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
     ehsys::SetFontSize(x, kHeadingFontSize, kHeadingFontSize);
     ehsys::SetUiFlag4(x, true);
     ehsys::SetTextColor(x, white);
-    list = drawAscii(x, list, boxX + 8, boxY + 5, boxWidth - 16, "GRAPHICS", false);
+    list = drawAscii(x, list, boxX + 8, boxY + 5, boxWidth - 16, lang_get() == 1 ? "GR\xC1" "FICOS" : "GRAPHICS", false);
     for (int32_t option = 0; option < GFXOPT_COUNT; option++) {
         const int32_t labelY = boxY + 5 + (option + 1) * 0x11;
         const bool selected = option == graphics.cursor && graphics.shown;

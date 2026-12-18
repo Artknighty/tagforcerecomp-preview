@@ -11,6 +11,7 @@ enum GfxOption {
     GFXOPT_SYNC,         /* presentation: Default / VSync / Lowest latency */
     GFXOPT_FILTER,       /* scaling filter of the final image */
     GFXOPT_ASPECT,       /* aspect ratio of the final image */
+    GFXOPT_BUTTON_ICONS, /* in-game button prompts: PlayStation / Xbox / Nintendo / Keyboard */
     GFXOPT_COUNT
 };
 

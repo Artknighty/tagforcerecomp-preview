@@ -1,6 +1,7 @@
 /* HLE: IoFileMgrForUser. disc0:/umd0: -> ISO do usuario (somente leitura); ms0: -> pasta ./ms0 no host. */
 #include "hle.h"
 #include "mods.h"
+#include "lang.h"
 #include <stdio.h>
 #include <string>
 #include <map>
@@ -64,7 +65,7 @@ static int64_t do_open_(const std::string &path, uint32_t flags) {
         f.kind = File::ISO; f.lba = lba; f.size = size;
         { extern void mpeg_movie_opened(uint32_t); mpeg_movie_opened(lba); }   /* video substituto de um mod (hle_mpeg.cpp) */
         uint64_t msize;
-        if (mods_open(lba, &f.fp, &f.base, &msize)) { f.kind = File::MOD; f.size = (uint32_t)std::min<uint64_t>(msize, 0xffffffffu); }
+        if (mods_open(lba, &f.fp, &f.base, &msize) || lang_open(lba, &f.fp, &f.base, &msize)) { f.kind = File::MOD; f.size = (uint32_t)std::min<uint64_t>(msize, 0xffffffffu); }
     } else if (dev == "ms0" || dev == "fatms" || dev == "host0") {
         const char *mode = (flags & 0x0002) ? ((flags & 0x0400) ? "w+b" : "r+b") : "rb";
         std::string hp = host_path(rest);
@@ -90,7 +91,8 @@ static int64_t do_read(uint32_t fd, uint32_t buf, uint32_t n) {
     if (io_trace()) fprintf(stderr, "[io] read fd %u pos 0x%llx n 0x%x -> %08x\n", fd, (unsigned long long)f.pos, n, buf);
     if (f.kind == File::RAW) {
         int r = iso_read((uint32_t)f.pos, 0, mem_ptr(buf), n * 2048); if (r < 0) return -1;
-        mods_patch_raw((uint32_t)f.pos, mem_ptr(buf), n);   /* indice de arquivos do jogo ve o tamanho dos mods */
+        lang_patch_raw((uint32_t)f.pos, mem_ptr(buf), n);   /* traducao PT-BR: tamanho novo nos registros de diretorio */
+        mods_patch_raw((uint32_t)f.pos, mem_ptr(buf), n);   /* indice de arquivos do jogo ve o tamanho dos mods (vence a traducao) */
         f.pos += n; return n;
     }
     if (f.kind == File::ISO) {
@@ -130,7 +132,7 @@ static int64_t do_getstat(const std::string &path, uint32_t p) {
     if (is_disc(dev)) {
         uint32_t lba, size; bool isdir;
         if (iso_find(rest, &lba, &size, &isdir) != 0) return ERR_NOENT;
-        uint64_t msize; if (!isdir && mods_size(lba, &msize)) size = (uint32_t)msize;   /* tamanho do arquivo do mod */
+        uint64_t msize; if (!isdir && (mods_size(lba, &msize) || lang_size(lba, &msize))) size = (uint32_t)msize;   /* tamanho do arquivo do mod / traducao */
         fill_stat(p, isdir, size); return 0;
     }
     if (dev == "ms0" || dev == "fatms") {
@@ -242,7 +244,7 @@ void io_state_load(const std::shared_ptr<void> &p) {
             auto cur = g_files.find(kv.first);
             if (cur != g_files.end() && cur->second.serial == f.serial && cur->second.fp == f.fp) f.fp = cur->second.fp;   /* still open */
             else if (f.kind == File::HOST) f.fp = fopen(f.path.c_str(), (f.flags & 0x0002) ? "r+b" : "rb");
-            else if (f.kind == File::MOD) { uint64_t msize; if (!mods_open(f.lba, &f.fp, &f.base, &msize)) f.fp = nullptr; }
+            else if (f.kind == File::MOD) { uint64_t msize; if (!mods_open(f.lba, &f.fp, &f.base, &msize) && !lang_open(f.lba, &f.fp, &f.base, &msize)) f.fp = nullptr; }
             else f.fp = nullptr;
             if (f.fp && f.kind == File::HOST) { auto h = s.hostpos.find(kv.first); if (h != s.hostpos.end()) _fseeki64(f.fp, h->second, SEEK_SET); }
         }

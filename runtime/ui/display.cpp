@@ -1,6 +1,7 @@
 #include "input_bindings.h"
 /* Janela Win32 que mostra o framebuffer do PSP (480x272, ampliado 2x). Chamada a cada vblank pelo agendador. */
 #include <mutex>
+#include <atomic>
 #include <condition_variable>
 #include <thread>
 #include <deque>
@@ -217,6 +218,7 @@ std::wstring hotkey_help_line(int vk) { const Hotkey *k = find_hotkey(vk); retur
 static double g_pump_ms, g_pad_ms; static bool g_modal_seen;
 static bool g_keys_held_after_menu;   /* ao fechar um menu: ignora o teclado ate soltar as teclas (o Enter que escolheu o item) */
 void display_ask_exit(void);
+bool display_mouse_menus(void);
 void display_ask_reset_text(const wchar_t *text);
 static int g_wheel_pend;       /* entalhes da roda do mouse ainda por entregar ao jogo (+ cima, - baixo) */
 bool display_pc_input(void);
@@ -226,7 +228,8 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_SETCURSOR && g_cursor_hidden && LOWORD(l) == HTCLIENT) { SetCursor(nullptr); return TRUE; }
     if (m == WM_PAINT) { PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps); paint_frame(dc); EndPaint(h, &ps); return 0; }
     if (m == WM_PRINTCLIENT) { paint_frame((HDC)w); return 0; }
-    if (m == WM_CLOSE || m == WM_DESTROY) { quit_process(); }
+    if (m == WM_CLOSE) { display_ask_exit(); return 0; }
+    if (m == WM_DESTROY) { quit_process(); }
     const bool novo = !(l & (1 << 30));   /* tecla recem-apertada, nao a repeticao automatica de quem a segura (segurar F11 alternava a tela cheia sem parar; F7/F8 criavam varias marcas) */
     if ((m == WM_KEYDOWN || m == WM_CHAR) && text_input_key(m, w)) return 0;   /* nome do jogador: a caixa e desenhada pelo jogo (text_input.cpp) */
     if (m == WM_KEYDOWN && hotkey_run((int)w, novo)) return 0;   /* teclas de funcao da janela: tabela kHotkeys */
@@ -485,7 +488,22 @@ void diag_flush(void);
 void texrepl_save_recent(void);
 /* toda saida passa por aqui (janela fechada, Esc, EXIT_FRAME, o jogo pedindo sceKernelExitGame): ExitProcess nao roda os atexit da CRT */
 void audio_out_shutdown(void);
-static void quit_process(void) { perf_report(true); profiler_dump(); seq_esperar_gravacao(); texrepl_save_recent(); audio_out_shutdown(); diag_flush(); ExitProcess(0); }
+static void quit_process(void) {
+    static std::atomic<bool> once{false};
+    if (once.exchange(true)) return;
+    /* Cleanup that must run before the process ends. ExitProcess runs the DllMain(PROCESS_DETACH) of every
+     * loaded DLL and one of them (a driver) crashes on unload (0xc000001d), which showed up as "the game
+     * crashed when quitting". TerminateProcess ends the process in the kernel instead: no DLL detach, exit code 0. */
+    perf_report(true);
+    profiler_dump();
+    seq_esperar_gravacao();   /* termina de gravar capturas e a caixa-preta (ate 15 s) */
+    texrepl_save_recent();
+    audio_out_shutdown();
+    diag_flush();
+    fflush(nullptr);
+    TerminateProcess(GetCurrentProcess(), 0);
+    for (;;) Sleep(1000);   /* TerminateProcess nao retorna */
+}
 void display_quit(void) { quit_process(); }
 /* fonte 5x7 minima (digitos, '.', ' ', f p s m) para o overlay */
 static const uint8_t *glyph(char ch) {
@@ -668,10 +686,10 @@ void display_present(void) {
         }
     }
     if (g_pending_renderer >= 0) { const int r = g_pending_renderer; g_pending_renderer = -1; pres_drain(); display_set_renderer(r); }   /* pedido pela tela Graphics do jogo: trocado aqui, entre dois quadros */
-    {   /* esconde o cursor depois de 5 s (3 s com controle ligado) sem mexer o mouse (so com a janela do jogo ativa e o cursor sobre a area do jogo) */
+    {   /* esconde o cursor depois de 5 s (3 s com controle ligado) sem mexer o mouse (so com a janela do jogo ativa e o cursor sobre a area do jogo). Com mouse nos menus ligado, mantem o cursor visivel. */
         static POINT last; static ULONGLONG moved = GetTickCount64(); POINT pt; GetCursorPos(&pt);
         if (pt.x != last.x || pt.y != last.y) { last = pt; moved = GetTickCount64(); g_cursor_hidden = false; }
-        else if (!g_cursor_hidden && GetTickCount64() - moved >= (g_pad_connected ? 3000u : 5000u) && GetForegroundWindow() == g_wnd) {
+        else if (!g_cursor_hidden && !display_mouse_menus() && GetTickCount64() - moved >= (g_pad_connected ? 3000u : 5000u) && GetForegroundWindow() == g_wnd) {
             RECT cr; GetClientRect(g_wnd, &cr); POINT cp = pt; ScreenToClient(g_wnd, &cp);
             if (PtInRect(&cr, cp)) { g_cursor_hidden = true; SetCursor(nullptr); }
         }
@@ -1120,10 +1138,13 @@ bool display_pc_input(void) {
 void display_set_pc_input(bool on) {
     pc_input_cfg = on; WritePrivateProfileStringW(L"controles", L"teclado_mouse_pc", on ? L"1" : L"0", app_ini_path().c_str());
 }
-/* Mouse nos menus (mouse_ui.cpp): EXPERIMENTAL, desligado por padrao */
+/* Mouse nos menus/cartas (mouse_ui.cpp): ligado por padrao (pode desligar em [controles] mouse_nos_menus=0). */
 static int mouse_menus_cfg = -1;
 bool display_mouse_menus(void) {
-    if (mouse_menus_cfg < 0) mouse_menus_cfg = (GetPrivateProfileIntW(L"controles", L"mouse_nos_menus", 0, app_ini_path().c_str()) != 0 || getenv("TF_MOUSE_AT") != nullptr) && display_pc_input();
+    if (mouse_menus_cfg < 0) {
+        const int ini = (int)GetPrivateProfileIntW(L"controles", L"mouse_nos_menus", 1, app_ini_path().c_str());
+        mouse_menus_cfg = (ini != 0 || getenv("TF_MOUSE_AT") != nullptr) && display_pc_input();
+    }
     return mouse_menus_cfg != 0;
 }
 void display_set_mouse_menus(bool on) {
@@ -1206,21 +1227,23 @@ static void load_script(void) {
         q = e;
     }
 }
+/* TF_MOUSE_AT="quadro:x:y:botao,...": mouse simulado (x,y em 480x272; botao 1 = esquerdo apertado) para testar o mouse nos menus sem tocar no do jogador */
+static void apply_mouse_at(uint32_t scr, uint32_t &mask) {
+    static const char *ma = getenv("TF_MOUSE_AT"); static int mx = -1, my = -1, ml; static const char *mp = ma; static bool prev;
+    if (!ma) return;
+    while (mp && *mp) { char *e; unsigned long long q = strtoull(mp, &e, 10); if (q > g_frames || *e != ':') break;
+        mx = (int)strtol(e + 1, &e, 10); my = (int)strtol(e + 1, &e, 10); ml = (int)strtol(e + 1, &e, 10); mp = *e == ',' ? e + 1 : e; }
+    bool eat; uint32_t held;
+    held = mui_update(g_frames, mx >= 0, mx, my, ml && !prev, ml != 0, scr & 0xf0, &eat); prev = ml != 0;
+    mask = scr | held | (ml && !eat ? 0x4000 : 0);
+}
 static void latch_buttons(void) {   /* chamado a cada quadro */
-    if (ctl_active()) { g_latched = ctl_buttons(); return; }
+    if (ctl_active()) { g_latched = ctl_buttons(); apply_mouse_at(g_latched, g_latched); return; }
     load_script();
     if (g_scripted) {
         static size_t i; static uint32_t smask; while (i < g_script.size() && g_script[i].first <= g_frames) smask = g_script[i++].second;
         g_latched = smask;
-        /* TF_MOUSE_AT="quadro:x:y:botao,...": mouse simulado (x,y em 480x272; botao 1 = esquerdo apertado) para testar o mouse nos menus sem tocar no do jogador */
-        static const char *ma = getenv("TF_MOUSE_AT"); static int mx = -1, my = -1, ml; static const char *mp = ma; static bool prev;
-        if (ma) {
-            while (mp && *mp) { char *e; unsigned long long q = strtoull(mp, &e, 10); if (q > g_frames || *e != ':') break;
-                mx = (int)strtol(e + 1, &e, 10); my = (int)strtol(e + 1, &e, 10); ml = (int)strtol(e + 1, &e, 10); mp = *e == ',' ? e + 1 : e; }
-            bool eat; uint32_t held; const uint32_t scr = smask;
-            held = mui_update(g_frames, mx >= 0, mx, my, ml && !prev, ml != 0, scr & 0xf0, &eat); prev = ml != 0;
-            g_latched = scr | held | (ml && !eat ? 0x4000 : 0);
-        }
+        apply_mouse_at(smask, g_latched);
         return;
     }
     uint32_t b = read_keyboard();

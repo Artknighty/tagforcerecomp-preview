@@ -32,6 +32,9 @@ ATRAC3/3+) and H.264 movies through FFmpeg. Network/ad-hoc modes are not support
 - **60 or 120 FPS by interpolation** (game logic stays at 30; the runtime creates the in-between frames) with a dedicated
   presentation thread (Vulkan), precise frame pacing and stable audio. Experimental.
 - Configurable **sync mode** (default, VSync or lowest latency).
+- **Button prompts** for PlayStation, Xbox, Nintendo or keyboard, chosen in the game's **Graphics** screen (or the launcher's Controls
+  page). In Enhanced mode the glyphs are redrawn at high resolution with the selected layout.
+- **Language selectors**: the **launcher UI** has its own language selector in the sidebar (all 7 languages, applied live, saved as `[geral] idioma_lancador` in `tagforce_recomp.ini`), and the **game language** can be chosen in the launcher or in the game's **Graphics** screen (`[graficos] idioma`): the game's own languages (English, Deutsch, Français, Italiano, Español, 日本語) plus the native **PT-BR** translation option. For PT-BR, place the translated game files in a `ptbr/` folder next to the executable (same layout as the ISO) and select Português (BR) (`idioma=1`; applies after restart). The translation files are game data and are not distributed with the repository.
 - Atomic saves, a log plus input recording of every session so problems can be replayed, and an optional
   **graphics diagnostic mode** that records screenshots during play (see [`docs/TESTING.md`](docs/TESTING.md)).
 
@@ -67,7 +70,7 @@ Behavior mods in this repository (sources in [`plugins/src/`](plugins/src/)):
 | **Player / Opponent Deck Randomizer** (`PlayerDeckRandomizer`, `OpponentDeckRandomizer`) | every duel, your / the opponent's deck becomes a random whole recipe of the game, with its own deck name; use one or both |
 | **Story Duel LP** (`StoryLP`) | story duels start with the LP set in `config.ini` (default 8000, any value 100..99999) |
 | **Monsters on the field** (`MonstersOnField`) | *experimental prototype*: shows your face-up monsters larger over their zone |
-| **Mouse Menus** (`MouseMenus`) | *experimental*: hover a row of the game's menu lists to move the cursor, click to confirm |
+| **Mouse Menus** (`MouseMenus`) | *experimental*, on by default: hover a row of the game's menu lists (or a card) to move the cursor, left click to confirm, right click to go back. Turn it off with `[controles] mouse_nos_menus=0` |
 | **TF3 Cards** (`TF3Cards`) | *experimental*: adds the cards that exist only in Tag Force 3 (art and texts in five languages); some already have their effect. See its README |
 
 Only the randomizers, Booster box and Story Duel LP are considered reasonably stable; everything marked *experimental* may misbehave.
