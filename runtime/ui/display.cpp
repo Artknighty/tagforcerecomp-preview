@@ -1,6 +1,7 @@
 #include "input_bindings.h"
 /* Janela Win32 que mostra o framebuffer do PSP (480x272, ampliado 2x). Chamada a cada vblank pelo agendador. */
 #include <mutex>
+#include <atomic>
 #include <condition_variable>
 #include <thread>
 #include <deque>
@@ -227,7 +228,8 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_SETCURSOR && g_cursor_hidden && LOWORD(l) == HTCLIENT) { SetCursor(nullptr); return TRUE; }
     if (m == WM_PAINT) { PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps); paint_frame(dc); EndPaint(h, &ps); return 0; }
     if (m == WM_PRINTCLIENT) { paint_frame((HDC)w); return 0; }
-    if (m == WM_CLOSE || m == WM_DESTROY) { quit_process(); }
+    if (m == WM_CLOSE) { display_ask_exit(); return 0; }
+    if (m == WM_DESTROY) { quit_process(); }
     const bool novo = !(l & (1 << 30));   /* tecla recem-apertada, nao a repeticao automatica de quem a segura (segurar F11 alternava a tela cheia sem parar; F7/F8 criavam varias marcas) */
     if ((m == WM_KEYDOWN || m == WM_CHAR) && text_input_key(m, w)) return 0;   /* nome do jogador: a caixa e desenhada pelo jogo (text_input.cpp) */
     if (m == WM_KEYDOWN && hotkey_run((int)w, novo)) return 0;   /* teclas de funcao da janela: tabela kHotkeys */
@@ -486,7 +488,22 @@ void diag_flush(void);
 void texrepl_save_recent(void);
 /* toda saida passa por aqui (janela fechada, Esc, EXIT_FRAME, o jogo pedindo sceKernelExitGame): ExitProcess nao roda os atexit da CRT */
 void audio_out_shutdown(void);
-static void quit_process(void) { perf_report(true); profiler_dump(); seq_esperar_gravacao(); texrepl_save_recent(); audio_out_shutdown(); diag_flush(); ExitProcess(0); }
+static void quit_process(void) {
+    static std::atomic<bool> once{false};
+    if (once.exchange(true)) return;
+    /* Cleanup that must run before the process ends. ExitProcess runs the DllMain(PROCESS_DETACH) of every
+     * loaded DLL and one of them (a driver) crashes on unload (0xc000001d), which showed up as "the game
+     * crashed when quitting". TerminateProcess ends the process in the kernel instead: no DLL detach, exit code 0. */
+    perf_report(true);
+    profiler_dump();
+    seq_esperar_gravacao();   /* termina de gravar capturas e a caixa-preta (ate 15 s) */
+    texrepl_save_recent();
+    audio_out_shutdown();
+    diag_flush();
+    fflush(nullptr);
+    TerminateProcess(GetCurrentProcess(), 0);
+    for (;;) Sleep(1000);   /* TerminateProcess nao retorna */
+}
 void display_quit(void) { quit_process(); }
 /* fonte 5x7 minima (digitos, '.', ' ', f p s m) para o overlay */
 static const uint8_t *glyph(char ch) {
