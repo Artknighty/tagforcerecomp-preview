@@ -15,6 +15,7 @@ void display_init(void);
 void display_set_iso(const char *utf8);
 void display_set_data(const wchar_t *dir);
 void mods_init(void);
+void lang_init(void);
 void texrepl_init(void);
 void ffmpeg_preload(void);
 void mpeg_prewarm(void);
@@ -102,7 +103,7 @@ started:
     if (!acquire_save_lock()) { diag_flush(); return 1; }
     diag_start_game();
     if (!jit_init()) { tf_msgbox(nullptr, L"Could not compile the translated game code (see the log in the logs folder). Delete the gen folder and start again; if it keeps failing, please report it.", L"Tag Force Recomp", MB_ICONERROR); diag_flush(); return 1; }
-    ffmpeg_preload(); host_create(); k_init(); mods_init(); mpeg_prewarm(); texrepl_init(); plugins_load(); decomp_init(); display_init(); display_set_iso(iso.c_str()); if (!data.empty()) display_set_data(data.c_str());
+    ffmpeg_preload(); host_create(); k_init(); mods_init(); lang_init(); mpeg_prewarm(); texrepl_init(); plugins_load(); decomp_init(); display_init(); display_set_iso(iso.c_str()); if (!data.empty()) display_set_data(data.c_str());
     bool ok; module_load("SYSDIR/BOOT.BIN", &ok);
     const GenModule *boot = nullptr;
     { unsigned nm; const GenModule *gm = gen_modules(&nm); for (unsigned i = 0; i < nm; i++) if (!strcmp(gm[i].name, "BOOT")) boot = &gm[i]; }

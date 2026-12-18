@@ -51,7 +51,8 @@ static void swap_BuildTitleList(SwapCtx &x) {
     if (x.callNidKeepRegs(nid::GetLanguage) != 0) {
         m.x = 140; m.y = 50; m.width = 200; m.rowHeight = 26;
     } else {
-        m.itemCount = 8;
+        /* Original Japanese build hid the language option (only Japanese existed).
+         * On PC keep it visible so the user can switch back from Japanese. */
         m.x = 160; m.width = 160; m.y = 61; m.rowHeight = 26;
     }
     if (gfx_modern_menus()) { m.x -= 14; m.width += 28; }   /* PC style: room for the icon at the left of each row */

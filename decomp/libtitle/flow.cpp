@@ -566,7 +566,7 @@ static void swap_DrawTitleItem(SwapCtx &x) {
     switch (item) {
     case kContinue: x.ret(drawMessageText(x, list, a, b + 4, c, 0, kContinueText, 1)); break;
     case kNewGame: x.ret(drawMessageText(x, list, a, b + 4, c, 0, kNewGameText, 1)); break;
-    case kExitToDesktop: x.ret(drawAscii(x, list, (int32_t)a, (int32_t)b + 4, (int32_t)c, "Exit to Desktop", true)); break;
+    case kExitToDesktop: x.ret(drawAscii(x, list, (int32_t)a, (int32_t)b + 4, (int32_t)c, lang_get() == 1 ? "Sair do Jogo" : "Exit to Desktop", true)); break;
     default: x.ret(list); break;
     }
 }

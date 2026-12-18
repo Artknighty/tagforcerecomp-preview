@@ -1,12 +1,45 @@
 /* libtitle swaps: The card database language screen and the last functions the recorded sessions still ran as generated code. */
 #include "internal.h"
+#include "../runtime/lang/lang.h"
 
-/* ---- the card database language screen (five rows, one per language) ---- */
+/* ---- the card database language screen (native 5 rows + PT-BR) ---- */
 
-constexpr uint32_t kSelectedLanguage = 0x09B2C7A8;   /* byte: language chosen on this screen, 1..5 (0 = none yet) */
+constexpr uint32_t kSelectedLanguage = 0x09B2C7A8;   /* byte: language chosen on this screen, 1..5 native; 6 = PT-BR (special) */
 /* kLogoIndexAddr (0x09B2C7A4) holds the language the card database is loaded for */
 
-/* FUN_08f0768c: enter the screen: build the five-row list (cursor on the language in use) and load the three background images */
+static uint8_t lang_row_to_value(int row) {
+    /* rows 0..4 => native engine languages 1..5 (English, German, French, Italian, Spanish). row 5 => PT-BR. row 6 => Japanese. */
+    if (row >= 0 && row <= 4) return (uint8_t)(row + 1);
+    if (row == 6) return 0; /* Japanese native */
+    return 6; /* PT-BR */
+}
+static int lang_mode_to_row() {
+    switch (lang_get()) {
+    case 0: return 0; /* English */
+    case 1: return 5; /* PT-BR */
+    case 2: return 1; /* Deutsch */
+    case 3: return 2; /* Francais */
+    case 4: return 3; /* Italiano */
+    case 5: return 4; /* Espanol */
+    case 6: return 6; /* Japanese */
+    default: return 0;
+    }
+}
+static void lang_apply_selection(uint8_t selected) {
+    /* Update our config/hook to match the native screen selection BEFORE StartLanguageDataLoad() reads GetLanguage(). */
+    switch (selected) {
+    case 0: lang_set(6); break; /* Japanese */
+    case 1: lang_set(0); break; /* English */
+    case 2: lang_set(2); break; /* German */
+    case 3: lang_set(3); break; /* French */
+    case 4: lang_set(4); break; /* Italian */
+    case 5: lang_set(5); break; /* Spanish */
+    case 6: lang_set(1); break; /* PT-BR (engine English + ptbr overlay) */
+    default: break;
+    }
+}
+
+/* FUN_08f0768c: enter the screen: build the six-row list (cursor on the language in use) and load the three background images */
 static void swap_EnterLanguageSelect(SwapCtx &x) {
     constexpr uint32_t p = kTitleList;
     x.callLocal(fn::RequestScreen16, 0, 0xFFF, 0xFFE);
@@ -17,23 +50,21 @@ static void swap_EnterLanguageSelect(SwapCtx &x) {
     m.openAnimation = 0;
     m.confirmBehaviour = 0;
     m.cancelBehaviour = state(x).screen == 40 ? 4 : 0;
-    m.itemCount = 5;
+    m.itemCount = 7;
     m.unknown7 = 0;
     x.callLocal(fn::ResetList, p, 4, 1);
-    m.x = 140; m.y = 128; m.width = 200; m.rowHeight = 26;
+    m.x = 140; m.y = 106; m.width = 200; m.rowHeight = 22;
     m.spriteCell = 7;
     m.spriteCellMarked = 1;
     m.hasMarkedItem = 1;
     const uint32_t inUse = x.at<uint32_t>(kLogoIndexAddr);
     m.spriteCellPressed = 0;
-    if (inUse == 0) {
-        x.at<uint8_t>(kSelectedLanguage) = 0;
-        m.markedItem = 0;
-    } else {
-        x.at<uint8_t>(kSelectedLanguage) = (uint8_t)inUse;
-        m.markedItem = (uint8_t)((inUse & 0xFF) - 1);
-        m.selected = m.markedItem;
-    }
+    int row = lang_mode_to_row();
+    if (row < 0) row = (inUse == 0) ? 0 : (int)((inUse & 0xFF) - 1);
+    const uint8_t sel = lang_row_to_value(row);
+    x.at<uint8_t>(kSelectedLanguage) = sel;
+    m.markedItem = (uint8_t)row;
+    m.selected = m.markedItem;
     m.unknown86 = 1;
     m.flags = 0xFF;
     m.drawCallback = x.addr(fn::DrawLanguageRow);   /* draws one row */
@@ -63,10 +94,10 @@ static void swap_LanguageSelectStep(SwapCtx &x) {
     }
     auto runList = [&] {
         const int32_t result = (int32_t)x.callLocal(fn::ListUpdate, p, mode);
-        if (result >= 0 && result <= 4) {
+        if (result >= 0 && result <= 6) {
             blink &= 0xC0;
             menu(x, p).markedItem = (uint8_t)result;
-            x.at<uint8_t>(kSelectedLanguage) = (uint8_t)(result + 1);
+            x.at<uint8_t>(kSelectedLanguage) = lang_row_to_value((int)result);
             s.arg0 = 3;
         } else if (result == -2) {
             x.callLocal(fn::RequestScreen16, 1, 0xFFF, 5);
@@ -97,18 +128,30 @@ static void swap_LanguageSelectStep(SwapCtx &x) {
         break;
     case 5:
         if (s.screen == 0x28) {
+            const uint8_t selected = x.at<uint8_t>(kSelectedLanguage);
+            lang_apply_selection(selected);
             x.callLocal(fn::FreeSlotBlock, x.at<uint32_t>(kLogoIndexAddr) + 3);
-            x.callNid(nid::SetTutorialAndMessageSpeed, x.at<uint8_t>(kSelectedLanguage));
+            x.callNid(nid::SetTutorialAndMessageSpeed, selected == 6 ? 1u : (uint32_t)selected);
             x.at<uint16_t>(kReadyAddr) = 0;
             s.screen = 0;
             s.arg0 = 0;
-        } else if (x.at<uint32_t>(kLogoIndexAddr) == x.at<uint8_t>(kSelectedLanguage)) {
-            x.callLocal(fn::SwitchScreen, 9, 10);
         } else {
-            x.callLocal(fn::LoadMenuArchives, 1);
-            x.callNid(nid::StartLanguageDataLoad);
-            s.arg0 = 6;
-            ehsys::SetScreenOverlay(x, true);
+            const uint8_t selected = x.at<uint8_t>(kSelectedLanguage);
+            const bool ptbr = (selected == 6);
+            const uint32_t effective = ptbr ? 1u : (uint32_t)selected; /* PT-BR loads English data; Japanese is 0 */
+            const uint32_t inUse = x.at<uint32_t>(kLogoIndexAddr);
+            const bool same = ptbr ? (lang_get() == 1) : (inUse == effective && lang_get() == (selected == 0 ? 6 : (selected == 1 ? 0 : (selected == 2 ? 2 : (selected == 3 ? 3 : (selected == 4 ? 4 : (selected == 5 ? 5 : -1)))))));
+            if (same) {
+                lang_apply_selection(selected);
+                x.callLocal(fn::SwitchScreen, 9, 10);
+            } else {
+                lang_apply_selection(selected);   /* update hook/config BEFORE StartLanguageDataLoad() reads GetLanguage() */
+                if (ptbr) x.at<uint8_t>(kSelectedLanguage) = 1; /* engine expects 1..5 */
+                x.callLocal(fn::LoadMenuArchives, 1);
+                x.callNid(nid::StartLanguageDataLoad);
+                s.arg0 = 6;
+                ehsys::SetScreenOverlay(x, true);
+            }
         }
         break;
     case 7:
@@ -129,6 +172,33 @@ static uint32_t drawLanguageFlag(SwapCtx &x, uint32_t list, int32_t row, int32_t
     const int16_t *rect = (const int16_t *)x.mem(x.addr(off(0x08f2722c)));   /* u, v, w, h */
     int16_t u = rect[0];
     const int16_t v = rect[1], w = rect[2], h = rect[3];
+    if (row == 5) {
+        /* PT-BR: no flag sprite in the sheet; draw a simple Brazil-colored flag. */
+        list = x.callLocal(fn::SetupDrawState, list, 1);
+        /* green field */
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)px, (uint32_t)py, (uint32_t)w, (uint32_t)h, 0xFF009C3Bu);
+        /* yellow diamond (approximated by 3 stacked rects) */
+        const int32_t cx = px + w / 2;
+        const int32_t cy = py + h / 2;
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(cx - 1), (uint32_t)(py + 2), 3u, (uint32_t)(h - 4), 0xFFFFDF00u);
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(px + 4), (uint32_t)(cy - 2), (uint32_t)(w - 8), 5u, 0xFFFFDF00u);
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(px + 6), (uint32_t)(cy - 3), (uint32_t)(w - 12), 7u, 0xFFFFDF00u);
+        /* blue globe */
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(cx - 3), (uint32_t)(cy - 2), 7u, 5u, 0xFF002776u);
+        return list;
+    }
+    if (row == 6) {
+        /* Japanese: no dedicated JP flag sprite in this EU sheet; draw a simple Japan flag. */
+        list = x.callLocal(fn::SetupDrawState, list, 1);
+        /* white field */
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)px, (uint32_t)py, (uint32_t)w, (uint32_t)h, 0xFFFFFFFFu);
+        /* red sun (approximated by rects) */
+        const int32_t cx = px + w / 2;
+        const int32_t cy = py + h / 2;
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(cx - 2), (uint32_t)(cy - 3), 5u, 7u, 0xFFBC002Du);
+        list = x.callLocal(fn::DrawRect, list, (uint32_t)(cx - 3), (uint32_t)(cy - 2), 7u, 5u, 0xFFBC002Du);
+        return list;
+    }
     const uint32_t set = x.callNid(nid::GetUiMode);
     if (row == 4 || row == 3 || row == 2 || row == 1) u = (int16_t)(u + (int16_t)((w + 1) * (row + 1)));
     else if (row == 0 && set > 1) u = (int16_t)(u + (int16_t)((w + 1) * (row + 1)));
@@ -150,13 +220,14 @@ static void swap_DrawLanguageCursor(SwapCtx &x) {
     const int16_t w = rect[2], h = rect[3];
     const uint32_t set = x.callNid(nid::GetUiMode);
     const uint32_t row = menu(x, kTitleList).markedItem;
-    if (row == 4 || row == 3 || row == 2) {
+    const uint32_t spriteRow = (row <= 4) ? row : 0; /* PT-BR reuses the English cursor sprite */
+    if (spriteRow == 4 || spriteRow == 3 || spriteRow == 2) {
         v = (int16_t)(v + h);
-        u = (int16_t)(u + (int16_t)(((int32_t)(row - 2) % 3) * w));
-    } else if (row == 1 || (row == 0 && set >= 2)) {
-        u = (int16_t)(u + (int16_t)(((row + 1) % 3) * w));
-    } else if (row == 0) {
-        u = (int16_t)(u + (int16_t)((row % 3) * w));
+        u = (int16_t)(u + (int16_t)(((int32_t)(spriteRow - 2) % 3) * w));
+    } else if (spriteRow == 1 || (spriteRow == 0 && set >= 2)) {
+        u = (int16_t)(u + (int16_t)(((spriteRow + 1) % 3) * w));
+    } else if (spriteRow == 0) {
+        u = (int16_t)(u + (int16_t)((spriteRow % 3) * w));
     }
     list = x.callLocal(fn::SetupDrawState, list, 1);
     const uint32_t archive = x.callLocal(fn::CurrentLogoResource);
@@ -176,11 +247,29 @@ static void swap_DrawLanguageRow(SwapCtx &x) {
     memset(x.mem(scratch.addr() + 64), 0, 512);
     const uint32_t row = rowArg & 0xFFFF;
     static const uint32_t kNameMessage[5] = {0x36, 0x38, 0x37, 0x39, 0x3A};
-    const uint32_t message = row < 5 ? kNameMessage[row] : row + 0x36;
     const uint32_t colour = x.callLocal(fn::ItemColor, kTitleList, rowArg);
     ehsys::SetFontSize(x, 15, 15);
     ehsys::SetTextColor(x, colour);
     ehsys::SetUiFlag4(x, true);
+    if (row == 5 || row == 6) {
+        /* PT-BR / Japanese: no native message id; draw a fixed label as UTF-16 (avoid nested GuestStack). */
+        const char *label = (row == 5) ? "Portugues (BR)" : "Japanese";
+        const uint32_t textPtr = scratch.addr() + 64;
+        uint16_t *chars = (uint16_t *)x.mem(textPtr);
+        int32_t n = 0;
+        for (; label[n] != 0 && n < 60; n++) chars[n] = (uint8_t)label[n];
+        chars[n] = 0;
+        int32_t tx = px;
+        int32_t tw = width;
+        const int32_t textWidth = ehsys::TextWidth(x, textPtr) >> 6;
+        if (textWidth < tw) { tx += (tw - textWidth) / 2; tw = textWidth; }
+        ehsys::BeginText(x, list);
+        ehsys::DrawTextAligned(x, tx << 6, (py + 4) << 6, (tw + 2) * 0x40, textPtr);
+        list = ehsys::EndText(x);
+        x.ret(drawLanguageFlag(x, list, (int32_t)row, px + 16, py + 4));
+        return;
+    }
+    const uint32_t message = row < 5 ? kNameMessage[row] : row + 0x36;
     const uint32_t outText = scratch.addr() + 52, outX = scratch.addr() + 56, outWidth = scratch.addr() + 60;
     x.callLocal(fn::CentredTextPlacement, (uint32_t)px, (uint32_t)width, 0, message, outText, outX, outWidth);
     list = x.callLocal(fn::DrawTextLine, list, x.at<uint32_t>(outX), (uint32_t)(py + 4), x.at<uint32_t>(outWidth), x.at<uint32_t>(outText));

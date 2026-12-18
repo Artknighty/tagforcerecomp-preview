@@ -20,6 +20,8 @@ texturas_despejo/
 # runtime files the root install writes next to the exe
 /cheats.ini
 /tagforce_vk_keys.txt
+# PT-BR translation files (game data, kept outside Git; see runtime/lang/lang.cpp)
+/ptbr/
 
 # Local-only files (maintainer notes, agent instructions, internal docs, hooks, local game data)
 /HANDOFF*

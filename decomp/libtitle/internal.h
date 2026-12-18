@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <iterator>
 #include "gfx_options.h"   /* runtime/: the graphics options as choices (for the Graphics screen) */
+#include "lang.h"          /* runtime/: native PT-BR translation (for the labels this port adds) */
 #include "text_input.h"   /* runtime/: the player's name as typed on the PC keyboard (for the name box) */
 
 bool display_confirm(const wchar_t *text);   /* runtime/ui/display.cpp: Yes/No box, the game waits while it is open */
