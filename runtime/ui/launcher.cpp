@@ -1027,6 +1027,12 @@ std::string launcher_pick_iso(std::wstring *data) {
     wc.hCursor = LoadCursorW(nullptr, (LPCWSTR)IDC_ARROW); wc.hbrBackground = CreateSolidBrush(C_BG);
     wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(1)); if (!wc.hIcon) wc.hIcon = LoadIconW(nullptr, (LPCWSTR)IDI_APPLICATION);
     RegisterClassW(&wc);
+    /* uma so janela do launcher: duas abertas ficam uma por cima da outra e o texto parece duplicado/sobreposto */
+    if (HWND other = FindWindowW(L"TagForceLauncher", nullptr)) {
+        ShowWindow(other, SW_RESTORE); SetForegroundWindow(other);
+        TerminateProcess(GetCurrentProcess(), 0);   /* sair sem descarregar as DLLs (uma delas falha no unload: 0xc000001d) */
+        return 0;
+    }
     DWORD st = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;   /* o fundo nao repinta por cima dos botoes */
     RECT r = {0, 0, S(W96), S(H96)};
     { typedef BOOL (WINAPI *AdjDpi)(LPRECT, DWORD, BOOL, DWORD, UINT); AdjDpi adj = (AdjDpi)(void *)GetProcAddress(u32, "AdjustWindowRectExForDpi"); if (adj) adj(&r, st, FALSE, 0, g_dpi); else AdjustWindowRect(&r, st, FALSE); }
@@ -1080,7 +1086,8 @@ std::string launcher_pick_iso(std::wstring *data) {
         if (!IsDialogMessageW(g_wnd, &msg)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
     }
     if (g_thr.joinable()) g_thr.join();
-    for (HFONT f : {g_fHero, g_fHead, g_fTitle, g_fSub, g_fText, g_fSmall, g_fBtn, g_fPlay}) DeleteObject(f);
+    fonts_destroy();
     if (setctx) setctx(oldctx);
+    TerminateProcess(GetCurrentProcess(), 0);   /* saida limpa: o descarregamento das DLLs no fim do processo falha (0xc000001d) */
     return "";
 }
