@@ -78,9 +78,14 @@ void diag_init(void) {
     CreateDirectoryW(g_dir.c_str(), nullptr);
     g_logf = _wfopen((g_dir + g_session + L".log").c_str(), L"wb");
     /* stderr -> pipe -> (console + arquivo) */
-    g_console = GetStdHandle(STD_ERROR_HANDLE);
-    /* executavel de janela aberto por duplo clique: sem handles padrao o stderr do CRT fica invalido e nada chegava ao log (sessoes vazias) */
-    if (!g_console || g_console == INVALID_HANDLE_VALUE) g_console = INVALID_HANDLE_VALUE;
+    g_console = INVALID_HANDLE_VALUE;
+    /* Duplicate the original stderr handle instead of keeping its raw value: _dup2 below closes the old stderr handle, and the
+     * duplicate it creates for the pipe can reuse that same handle slot; writing to the stale value would feed the tee's own
+     * output back into the pipe (the log grows exponentially until the disk is full).
+     * executavel de janela aberto por duplo clique: sem handles padrao o stderr do CRT fica invalido e nada chegava ao log (sessoes vazias) */
+    { HANDLE errh = GetStdHandle(STD_ERROR_HANDLE);
+      if (errh && errh != INVALID_HANDLE_VALUE) { HANDLE dup = INVALID_HANDLE_VALUE;
+          if (DuplicateHandle(GetCurrentProcess(), errh, GetCurrentProcess(), &dup, 0, FALSE, DUPLICATE_SAME_ACCESS)) g_console = dup; } }
     if (_fileno(stderr) < 0) freopen("NUL", "wb", stderr);   /* aplicativo de janela: o CRT deixa stderr/stdout sem descritor (fileno -2) */
     if (_fileno(stdout) < 0) freopen("NUL", "wb", stdout);
     HANDLE rd, wr;
