@@ -89,7 +89,8 @@ static const COLORREF C_BG = dark::BG, C_CARD = dark::CARD, C_LINE = dark::LINE,
                       C_OK = RGB(98, 200, 130), C_WARN = RGB(240, 190, 90), C_ERR = RGB(240, 110, 110), C_BTN = dark::BTN, C_BTN_HOT = dark::BTN_HOT,
                       C_ACC = dark::ACC, C_ACC_HOT = dark::ACC_HOT, C_OFF = dark::OFF, C_BAR = dark::LINE, C_SIDE = dark::BAR, C_NAVHOT = RGB(22, 28, 48);
 /* pagina Mods: lista na ordem de prioridade (topo = vence), liga/desliga e sobe/desce; grava mods/disabled e mods/load_order.txt */
-static std::vector<ModEntry> g_modlist; static int g_modscroll;   /* g_modlist: so os visiveis, da menor para a maior prioridade */
+static std::vector<ModEntry> g_modlist; static int g_modscroll;
+static int g_opt_scroll;   /* pagina Graphics: deslocamento vertical (em unidades de 96 dpi) */   /* g_modlist: so os visiveis, da menor para a maior prioridade */
 static std::wstring mods_dir() { return exe_dir() + L"mods"; }
 static void mods_reload() { g_modlist.clear(); for (auto &e : mods_list_dir(mods_dir())) if (e.visible) g_modlist.push_back(e); }
 static void mods_all(bool on) { for (auto &e : g_modlist) mods_dir_set_enabled(mods_dir(), e.folder, on); mods_reload(); }
@@ -297,42 +298,70 @@ static void stop_game() {
     if (WaitForSingleObject(g_proc, 4000) == WAIT_TIMEOUT) TerminateProcess(g_proc, 0);
 }
 enum { OPT_TEX = 3 };                       /* "Textures" row: a path line with a Browse button sits right below it */
-static int opt_row_y(int i) { return S(100) + i * S(56) + (i > OPT_TEX ? S(44) : 0); }
-static bool is_sel(int id) { return (id >= ID_COPT0 && id < ID_COPT0 + N_CHEAT) ||  (id >= ID_OPT0 && id < ID_OPT0 + N_OPT) || (id >= ID_QOPT0 && id < ID_QOPT0 + NQ); }
+static int opt_row_y(int i) { return S(100 + i * 56 + (i > OPT_TEX ? 44 : 0) - g_opt_scroll); }
+static bool is_sel(int id) { return id == ID_LANGSEL || id == ID_ICONSEL || (id >= ID_COPT0 && id < ID_COPT0 + N_CHEAT) ||  (id >= ID_OPT0 && id < ID_OPT0 + N_OPT) || (id >= ID_QOPT0 && id < ID_QOPT0 + NQ); }
 static int sel_option(int id) { return id >= ID_QOPT0 ? kQuick[id - ID_QOPT0] : id - ID_OPT0; }
 
 /* which controls each page shows */
+static void opt_layout();
 static void apply_page() {
     for(auto &row:g_bind) for(HWND b:row) if(b) ShowWindow(b,g_page==PG_CONTROLS?SW_SHOW:SW_HIDE);
     ShowWindow(g_reset,g_page==PG_CONTROLS?SW_SHOW:SW_HIDE);
-    for (int i = 0; i < N_OPT; i++) ShowWindow(g_sel[i], g_page == PG_GRAPHICS ? SW_SHOW : SW_HIDE);
-    ShowWindow(g_btex, g_page == PG_GRAPHICS ? SW_SHOW : SW_HIDE);
+    opt_layout();   /* mostra/esconde os seletores da pagina Graphics conforme o scroll */
     for (int i = 0; i < N_CHEAT; i++) ShowWindow(g_csel[i], g_page == PG_CHEATS ? SW_SHOW : SW_HIDE);
     for (int k = 0; k < NQ; k++) ShowWindow(g_qsel[k], g_page == PG_PLAY ? SW_SHOW : SW_HIDE);
     ShowWindow(g_bpick, g_page == PG_GAME ? SW_SHOW : SW_HIDE);
     ShowWindow(g_bmoddir, g_page == PG_MODS ? SW_SHOW : SW_HIDE); ShowWindow(g_bmodall, g_page == PG_MODS && !g_modlist.empty() ? SW_SHOW : SW_HIDE);
     ShowWindow(g_blogs, g_page == PG_ABOUT ? SW_SHOW : SW_HIDE); ShowWindow(g_bsaves, g_page == PG_ABOUT ? SW_SHOW : SW_HIDE);
+    ShowWindow(g_iconsel, g_page == PG_CONTROLS ? SW_SHOW : SW_HIDE);
 }
 static void refresh() {
     bool busy = g_installing, run = game_running();
     for(auto &row:g_bind) for(HWND b:row) if(b) EnableWindow(b,!run && !busy);
-    EnableWindow(g_reset,!run && !busy);
+    EnableWindow(g_reset,!run && !busy); EnableWindow(g_iconsel,!run && !busy);
     EnableWindow(g_play, !busy && !run && (g_installed || iso_ok())); EnableWindow(g_bpick, !busy && !run); EnableWindow(g_bmodall, !busy && !run);
-    { bool any = false; for (auto &e : g_modlist) any |= e.enabled; SetWindowTextW(g_bmodall, any ? L"Disable all mods" : L"Enable all mods"); }
-    EnableWindow(g_bstop, run); for (int i = 0; i < N_CHEAT; i++) EnableWindow(g_csel[i], !run && (i == 0 || g_cc[0]));
+    { bool any = false; for (auto &e : g_modlist) any |= e.enabled; SetWindowTextW(g_bmodall, any ? T(L"Disable all mods") : T(L"Enable all mods")); }
+    EnableWindow(g_langsel, !busy && !run); EnableWindow(g_bstop, run); for (int i = 0; i < N_CHEAT; i++) EnableWindow(g_csel[i], !run && (i == 0 || g_cc[0]));
     for (int i = 0; i < N_OPT; i++) EnableWindow(g_sel[i], !run); for (int k = 0; k < NQ; k++) EnableWindow(g_qsel[k], !run);
-    SetWindowTextW(g_play, run ? L"PLAYING..." : g_installed ? L"PLAY" : L"INSTALL AND PLAY"); SetWindowTextW(g_bpick, g_installed ? L"Reinstall from ISO..." : L"Select ISO...");
+    SetWindowTextW(g_play, run ? T(L"PLAYING...") : g_installed ? T(L"PLAY") : T(L"INSTALL AND PLAY")); SetWindowTextW(g_bpick, g_installed ? T(L"Reinstall from ISO...") : T(L"Select ISO..."));
     apply_page();
     InvalidateRect(g_wnd, nullptr, FALSE);
-    for (HWND b : {g_bpick, g_play, g_bstop, g_blogs, g_bsaves, g_bmoddir, g_bmodall, g_btex}) InvalidateRect(b, nullptr, FALSE);
+    for (HWND b : {g_bpick, g_play, g_bstop, g_blogs, g_bsaves, g_bmoddir, g_bmodall, g_btex, g_iconsel}) InvalidateRect(b, nullptr, FALSE);
     for (int i = 0; i < N_OPT; i++) InvalidateRect(g_sel[i], nullptr, FALSE); for (int k = 0; k < NQ; k++) InvalidateRect(g_qsel[k], nullptr, FALSE);
+}
+static const wchar_t *ui_font_face(); static void fonts_create(); static void fonts_destroy();
+/* Live switch of the launcher UI language: all labels are drawn through T() or stored on child windows. */
+static void retranslate_ui() {
+    for (int i = 0; i < N_OPT; i++) { SetWindowTextW(g_sel[i], T(kOpts[i].names[g_cur[i]])); InvalidateRect(g_sel[i], nullptr, FALSE); }
+    for (int k = 0; k < NQ; k++) { SetWindowTextW(g_qsel[k], T(kOpts[kQuick[k]].names[g_cur[kQuick[k]]])); InvalidateRect(g_qsel[k], nullptr, FALSE); }
+    cheat_text(); binding_text();
+    SetWindowTextW(g_langsel, li::lang_self(li::get_lang())); InvalidateRect(g_langsel, nullptr, FALSE);
+    SetWindowTextW(g_bstop, T(L"Stop")); SetWindowTextW(g_btex, T(L"Browse..."));
+    SetWindowTextW(g_blogs, T(L"Open logs folder")); SetWindowTextW(g_bsaves, T(L"Open saves folder"));
+    SetWindowTextW(g_bmoddir, T(L"Open mods folder")); SetWindowTextW(g_reset, T(L"Restore defaults"));
+    SetWindowTextW(g_iconsel, T(kIconNames[g_iconcur]));
+    std::wstring up = T(L"Update available"); if (!g_upd_ver.empty()) up += L": " + g_upd_ver;
+    SetWindowTextW(g_bupd, up.c_str());
+    refresh();
+    InvalidateRect(g_wnd, nullptr, FALSE);
+}
+static void lang_step(int dir) {
+    int v = (li::get_lang() + dir + li::COUNT) % li::COUNT;
+    bool face_change = (v == li::JA) != (li::get_lang() == li::JA);
+    WritePrivateProfileStringW(L"geral", L"idioma_lancador", std::to_wstring(v).c_str(), ini_path().c_str());
+    li::set_lang(v);
+    dark::set_font_face(ui_font_face());
+    if (face_change) { fonts_destroy(); fonts_create(); }
+    retranslate_ui();
 }
 static void show_page(int p) { if (p == g_page) return; g_capture = -1; binding_text(); g_page = p; if (p == PG_MODS) { mods_reload(); g_modscroll = 0; } if (p == PG_CHEATS) { cheat_load(); cheat_text(); } refresh(); }
 static bool pick(HWND owner) {
     wchar_t buf[1024] = L"";
+    static std::wstring filter;
+    filter = std::wstring(T(L"UMD image (*.iso)")) + L"\0*.iso\0" + T(L"All files") + L"\0*.*\0";
     OPENFILENAMEW of = {}; of.lStructSize = sizeof of; of.hwndOwner = owner;
-    of.lpstrFilter = L"UMD image (*.iso)\0*.iso\0All files\0*.*\0";
-    of.lpstrFile = buf; of.nMaxFile = 1024; of.lpstrTitle = L"Select the Yu-Gi-Oh! GX Tag Force ISO";
+    of.lpstrFilter = filter.c_str();
+    of.lpstrFile = buf; of.nMaxFile = 1024; of.lpstrTitle = T(L"Select the Yu-Gi-Oh! GX Tag Force ISO");
     of.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR;   /* nao mudar a pasta atual (ms0/) */
     if (!GetOpenFileNameW(&of)) return false;
     g_path = buf; WritePrivateProfileStringW(L"geral", L"iso", buf, ini_path().c_str()); update_data_dir(); check_installed(); return true;
@@ -473,6 +502,53 @@ static int nav_at(int x, int y) {
 static int mod_row_h() { return S(56); }
 static RECT mod_area() { RECT cr; GetClientRect(g_wnd, &cr); return RECT{S(SIDE96) + S(28), S(100), cr.right - S(28), cr.bottom - S(BAR96) - S(10) - S(50)}; }
 static int mod_rows_visible() { RECT a = mod_area(); return std::max(1, (int)((a.bottom - a.top) / mod_row_h())); }
+static int opt_max_scroll() {   /* quanto da para rolar a pagina Graphics (unidades de 96 dpi) */
+    if (!g_wnd) return 0;
+    RECT cr; GetClientRect(g_wnd, &cr);
+    const int content_bottom = S(100 + (N_OPT - 1) * 56 + ((N_OPT - 1) > OPT_TEX ? 44 : 0) + 96);   /* fim do ultimo item, em px */
+    const int visible = (cr.bottom - S(BAR96) - S(10)) - S(84);   /* ate acima da barra de baixo (PLAY) */
+    return std::max(0, MulDiv(content_bottom - S(84) - visible, 96, std::max(1, g_dpi)));
+}
+static void opt_clamp_scroll() { g_opt_scroll = std::min(std::max(g_opt_scroll, 0), opt_max_scroll()); }
+/* reposiciona os botoes da pagina Graphics (seguem o scroll) e esconde os que saem da area visivel */
+static void opt_layout() {
+    opt_clamp_scroll();
+    if (!g_wnd) return;
+    RECT cr; GetClientRect(g_wnd, &cr);
+    const int top = S(84), bot = cr.bottom - S(BAR96) - S(10);   /* nao invade a barra de baixo */
+
+    POINT o = {0, 0}; ClientToScreen(g_wnd, &o);
+    auto place = [&](HWND b, int rowy, int y, int hgt) {
+        if (!b) return;
+        RECT wr; GetWindowRect(b, &wr);
+        /* SWP_NOREDRAW: mover nao dispara repintura propria; quem repinta tudo de uma vez e o RedrawWindow do scroll */
+        SetWindowPos(b, nullptr, wr.left - o.x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW);
+        const bool row_visible = rowy >= top && rowy + S(44) <= bot;   /* a linha inteira, nao so o botao */
+        ShowWindow(b, (g_page == PG_GRAPHICS && row_visible && y + hgt <= bot) ? SW_SHOW : SW_HIDE);
+    };
+    for (int i = 0; i < N_OPT; i++) place(g_sel[i], opt_row_y(i), opt_row_y(i) + S(4), S(34));
+    place(g_btex, opt_row_y(OPT_TEX), opt_row_y(OPT_TEX) + S(52), S(30));
+}
+/* barra de rolagem dourada na direita do conteudo: indica que a pagina tem mais conteudo para rolar */
+static void draw_scrollbar(HDC dc, int cx, int cw) {
+    RECT cr; GetClientRect(g_wnd, &cr);
+    int top = S(86), bot = 0, pos = 0, maxs = 0;
+    if (g_page == PG_GRAPHICS) { bot = cr.bottom - S(BAR96) - S(10); pos = S(g_opt_scroll); maxs = S(opt_max_scroll()); }
+    else if (g_page == PG_MODS) {
+        if (g_modlist.empty()) return;
+        RECT a = mod_area(); top = a.top; bot = a.bottom;
+        const int total = (int)g_modlist.size() * mod_row_h(), vis = bot - top;
+        if (total <= vis) return;
+        pos = g_modscroll * mod_row_h(); maxs = total - vis;
+    } else return;
+    if (maxs <= 0 || bot - top < S(30)) return;
+    (void)cx; (void)cw;
+    const int x = cr.right - S(16), w = S(6), h = bot - top;   /* na margem direita, fora dos botoes */
+    HBRUSH tb = CreateSolidBrush(C_LINE); RECT tr = {x, top, x + w, bot}; FillRect(dc, &tr, tb); DeleteObject(tb);
+    int thumb = std::max(S(28), h * h / (h + maxs));
+    int ty = top + (h - thumb) * pos / std::max(1, maxs);
+    round_fill(dc, RECT{x, ty, x + w, ty + thumb}, C_ACC, C_ACC, S(3));
+}
 static void mod_clamp_scroll() { int mx = std::max(0, (int)g_modlist.size() - mod_rows_visible()); g_modscroll = std::min(std::max(g_modscroll, 0), mx); }
 static RECT mod_row_rect(int k) { RECT a = mod_area(); int y = a.top + (k - g_modscroll) * mod_row_h(); return RECT{a.left, y, a.right, y + mod_row_h() - S(8)}; }
 static bool mod_has_edit(const ModEntry &e);
@@ -878,6 +954,12 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         return 0; }
     case WM_MOUSEWHEEL:
         if (g_page == PG_MODS) { g_modscroll -= GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA; mod_clamp_scroll(); InvalidateRect(h, nullptr, FALSE); }
+        else if (g_page == PG_GRAPHICS) {
+            const int antes = g_opt_scroll;
+            g_opt_scroll -= (int)(GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA) * 40;
+            opt_layout();
+            if (g_opt_scroll != antes) RedrawWindow(h, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);   /* um unico repaint (sem piscar) */
+        }
         return 0;
     case WM_TIMER:
         if(g_capture>=0) {
