@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- **Launcher UI language selector** (sidebar): the launcher interface can be switched live between English, Português (BR), Deutsch, Français, Italiano, Español and 日本語 (`[geral] idioma_lancador` in `tagforce_recomp.ini`; falls back to the game-language setting). The Japanese UI uses the "Yu Gothic UI" font.
+- **Complete game-language selector** in the launcher and in-game **Graphics > Language**: the game's native languages (English, Deutsch, Français, Italiano, Español, 日本語) in addition to **Português (BR)**. `[graficos] idioma` stores 0 English, 1 Português (BR), 2 Deutsch, 3 Français, 4 Italiano, 5 Español, 6 日本語; native languages are applied by hooking the game's `GetLanguage` (ULES-00600), while PT-BR uses English plus the `ptbr/` translation overlay.
+- **Button prompts** in four layouts: PlayStation, Xbox, Nintendo and keyboard keycaps. The glyphs are redrawn at runtime at the texture's own resolution (vector glyphs at 4x on the Enhanced HD sheets) instead of shipping alternate icon sheets. Selectable in-game under **Graphics > Button icons** and on the launcher's **Controls** page (`[graficos] icones_controle`; `TF_BUTTON_ICONS` overrides it).
+- **Native PT-BR translation** option in the in-game **Graphics** screen (**Language** / **Idioma**): translated game files placed in `ptbr/` next to the executable, with the same layout as the ISO, replace the matching files by disc sector (`.ehp` included). The `ptbr/` folder is created automatically next to the executable on the first run. The files keep the English names, so the game's own language screen stays on English. Saved as `[graficos] idioma`; `TF_LANG` and `TF_LANG_DIR` override the option and folder. No game data or translation files are stored in the repository. The labels added by the port (main menu, Graphics screen, Exit to Desktop) are localized too.
+- Keyboard and controller layouts can now be shown as in-game prompts that follow the keys currently bound in Controls.
+
+### Fixed
+- **Launcher Graphics page**: it scrolls with the mouse wheel when the window is too short to show every option (the selectors move with the rows and are hidden when they leave the visible area), with a gold scroll bar on the right showing that there is more content.
+- The launcher runs as a single window (opening it again brings the open one to the front) and exits without the DLL-unload crash (`0xc000001d`).
+- Closing the game (window X, Esc, or the game's own Exit) could crash on exit: the final process exit unloaded a driver DLL that faulted (`0xc000001d`). The process now finishes the needed cleanup and ends without detaching the DLLs.
+- **Mouse menus** could keep repeating the same D-pad burst when the game's highlight was not detectable, scrolling a list forever; repeats now back off (and stop when the item is reached). When several menus overlap, the list under the cursor is the one that reacts.
+- Session log could grow to gigabytes in a few seconds: the log tee kept the original stderr handle after `_dup2` redirected that handle slot to the pipe, so it wrote back into its own pipe. The original handle is now duplicated before the redirection.
+
 ## [0.6.0] - 2026-11-02
 
 ### Added
